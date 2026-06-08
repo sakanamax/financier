@@ -43,6 +43,16 @@ gh run list --branch feature/github-actions --limit 5
 - 可以看到最新 run 的狀態。
 - 成功時狀態應為 `completed` 且 conclusion 為 `success`。
 
+檢查 workflow 設定是否符合 APK artifact 契約：
+
+```bash
+scripts/qa/qa_github_actions_apk_workflow.sh
+```
+
+預期結果：
+- QA 通過，確認 workflow 仍在 `feature/**` push 時觸發。
+- QA 通過，確認 workflow 使用 JDK 17、執行 `assembleUntiedDebug`，並上傳 artifact `financier-debug-apks`。
+
 下載 Actions artifact：
 
 ```bash
@@ -83,3 +93,39 @@ find . -name '*.apk' -type f
 - App 可啟動。
 - Google Drive / Dropbox 同步修復路徑可被測試。
 - 若測試結果可用，再評估建立 GitHub Release 供 Issue #25 使用者自行下載。
+
+## 4. Firebase Test Lab（進階，尚未串接）
+注意：Firebase Test Lab 目前只作為進階 smoke test 評估項目，不取代實機 Google Drive / Dropbox 同步驗證。
+
+前置條件：
+- 已有可下載 APK，例如 `untied/debug/Financier.apk`。
+- 已建立並設定 Firebase / Google Cloud 專案。
+- 本機或 CI 已安裝 `gcloud` CLI，且具備 Firebase Test Lab 權限。
+
+確認可用裝置：
+
+```bash
+gcloud firebase test android models list
+```
+
+預期結果：
+- 可以看到 Test Lab 支援的 Android device model 清單。
+
+執行 Robo Test 的概念指令：
+
+```bash
+gcloud firebase test android run \
+  --type robo \
+  --app untied/debug/Financier.apk \
+  --device model=Pixel2,version=30,locale=en,orientation=portrait \
+  --timeout 5m
+```
+
+預期結果：
+- Firebase Test Lab 會安裝 APK 並執行 Robo Test。
+- 測試結果可在 Firebase / Google Cloud 介面查看。
+
+限制：
+- Robo Test 適合確認 App 可安裝、可啟動、基本 UI 探索不 crash。
+- Robo Test 不保證能完成 Google Drive / Dropbox OAuth 或真實同步流程。
+- 若要測 cloud sync，仍應先在自己的實機上驗證，再考慮撰寫 instrumentation tests 或測試帳號流程。

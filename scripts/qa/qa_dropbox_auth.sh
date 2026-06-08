@@ -3,7 +3,7 @@
 # 驗證 Dropbox 認證機制是否正確採用 PKCE 流程，且未遺失 APP_KEY
 # 原因：升級 Dropbox SDK 後必須使用 PKCE 確保安全性，舊版 Auth 將無法使用。
 
-source "$(dirname "$0")/common.sh"
+. "$(dirname "$0")/common.sh"
 
 echo "🚀 QA Dropbox PKCE Auth Config"
 

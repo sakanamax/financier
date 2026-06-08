@@ -47,8 +47,12 @@ git pull --rebase upstream master
 *(未來可隨著您的開發進度，在此持續更新專案的核心目錄與設計模式)*
 
 *   `financier.md` - 本文件，專案的知識大門。
-*   *(待補)* `src/` - 原始碼主目錄。
-*   *(待補)* `tests/` 或 `QA/` - 您未來建立的自動化測試與品管資料夾。
+*   `TODO.md` - 唯一待辦入口，只列未完成項目。
+*   `specs/` - AI 協作、TODO、QA、Unit Test、寫作風格與敏感檔案備份規範。
+*   `docs/deployment/` - 建置、部署、驗證紀錄與可重複操作 runbook。
+*   `docs/github-actions-setup.md` - GitHub Actions APK artifact、unofficial release 與 Firebase Test Lab 評估來源文件。
+*   `scripts/qa/` - 可重複執行的 QA 腳本。
+*   `app/src/` - Android App 原始碼主目錄。
 
 ---
 

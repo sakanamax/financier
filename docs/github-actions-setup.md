@@ -35,6 +35,15 @@ GitHub Actions artifact 是第一階段產物，主要用途是專案負責人�
 ### Upstream PR
 對外提供測試 APK 不取代 upstream PR。測試結果穩定後，仍需從乾淨 upstream 切出最小修復分支，避免混入個人 GitHub Actions、中文文件或其他個人化基礎建設。
 
+### Firebase Test Lab
+Firebase Test Lab 是進階驗證選項，適合在 GitHub Actions 成功產出 APK 後執行 Robo Test，確認 APK 能在雲端 Android 裝置安裝、啟動，並經過基本 UI 探索而不明顯 crash。
+
+目前決策：
+- 第一階段不直接串接 Firebase Test Lab，先以 Actions artifact + 實機驗證為主。
+- Firebase Test Lab 的定位是 cloud smoke test，不取代專案負責人的實機 Google Drive / Dropbox 同步驗證。
+- 若要驗證真實 cloud sync，仍需處理測試帳號、OAuth、雲端檔案狀態與資料備份風險；這不適合一開始交給 Robo Test 自動處理。
+- 待 APK 實機驗證可用後，再評估是否新增 GitHub Actions step 執行 `gcloud firebase test android run --type robo`。
+
 ## 任務清單
 - [x] 建立 `.github/workflows/android-build.yml` 檔案與觸發條件（Trigger）
 - [x] 設定 Ubuntu 執行環境與 Java JDK 17
@@ -43,6 +52,7 @@ GitHub Actions artifact 是第一階段產物，主要用途是專案負責人�
 - [x] 使用 `upload-artifact` 將 APK 產出物上傳到 GitHub 提供下載
 - [x] 將變更推送至 GitHub，並在 Actions 頁面驗證編譯成功、產出 APK 檔
 - [ ] 驗證 APK 後，評估是否建立個人 fork 的 unofficial GitHub Release
+- [ ] 評估串接 Firebase Test Lab Robo Test 作為雲端 smoke test
 
 ## 實作細節紀錄
 - 2026-06-08：確認本任務不是單純 Android CI 練習，而是為了支援 cloud sync 修復的實機驗證與 unofficial test build 發布流程。
@@ -53,6 +63,7 @@ GitHub Actions artifact 是第一階段產物，主要用途是專案負責人�
 - 2026-06-08：duplicate class 修正後，build 進一步失敗於 `:app:kaptUntiedDebugKotlin`，原因是 `untied` flavor 沒有讀取 `Export`、`ImportExportAsyncTask` 與 Google Drive 相關來源。因 `untied` 目標是自用 cloud sync 測試 APK，因此讓 `untied` source set 讀取 `src/googleplay/java` 與 `src/googleplay/res`。
 - 2026-06-08：source set 修正後，build 進一步失敗於 `:app:compileUntiedDebugKotlin`。問題集中在 AndroidX Preference API 的 non-null override 簽名與 Fragment nullable context/dialog 使用；已做 Kotlin 相容性修正。
 - 2026-06-08：run `27146328437` 成功完成 `Build Debug APK` 與 `Upload Debug APK Artifact`，並確認 artifact `financier-debug-apks` 可下載。本地解壓後 APK 路徑為 `untied/debug/Financier.apk`。
+- 2026-06-08：確認 Firebase Test Lab 暫列進階待辦。短期不直接串接，避免把 OAuth/cloud sync 實測誤判為 Robo Test 能完全覆蓋；若導入，先以可安裝、可啟動、不 crash 的 smoke test 為目標。
 
 ## 結案狀態
 - 狀態：部分完成；Actions artifact 已可產出，尚待實機驗證與 Release 決策

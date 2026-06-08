@@ -145,6 +145,36 @@
 - 實機驗證 Google Drive / Dropbox 同步修復。
 - 驗證可用後，再評估是否建立個人 fork 的 unofficial GitHub Release。
 
+## 2026-06-08：文件規範一致性檢查與補齊
+
+環境：本地文件與 QA 腳本檢查（macOS）
+目的：確認 `financier.md`、`TODO.md`、`specs/`、deployment docs 與 GitHub Actions / APK / Firebase Test Lab 決策一致，並符合 `dev-spec.md`、`todo-spec.md`、`qa-spec.md` 的要求。
+操作：
+- 讀取 `financier.md`、`TODO.md`、`specs/README.md`、`specs/todo-spec.md`、`specs/dev-spec.md`、`specs/qa-spec.md`、`docs/github-actions-setup.md`、`docs/deployment/runbook.md` 與 `docs/deployment/validation_log.md`。
+- 交叉搜尋 Firebase Test Lab、Robo Test、unofficial release、APK artifact、QA 與 `assembleUntiedDebug` 相關內容。
+- 補齊 `specs/README.md` 漏列的規範文件。
+- 更新 `financier.md` 的目錄概觀，反映目前已存在的 `specs/`、`docs/deployment/`、`docs/github-actions-setup.md`、`scripts/qa/` 與 `app/src/`。
+- 在 `docs/github-actions-setup.md` 補上 Firebase Test Lab 的定位與限制。
+- 在 `docs/deployment/runbook.md` 補上 Firebase Test Lab 概念指令與 GitHub Actions workflow QA 指令。
+- 新增 `scripts/qa/qa_github_actions_apk_workflow.sh`，檢查 workflow 的 APK artifact 契約。
+- 將既有 `scripts/qa/qa_dropbox_auth.sh` 的 `source` 改為 POSIX `.`，符合 `#!/bin/sh`。
+- 執行 `scripts/qa/qa_github_actions_apk_workflow.sh` 與 `scripts/qa/qa_dropbox_auth.sh`。
+結果：
+- `TODO.md` 仍只列未完成項目；GitHub Actions 已完成子項維持 `[x]`，Release 與 Firebase Test Lab 仍維持待辦。
+- `docs/github-actions-setup.md` 已明確說明 Firebase Test Lab 是進階 cloud smoke test，不取代實機 Google Drive / Dropbox 同步驗證。
+- `docs/deployment/runbook.md` 已包含 APK artifact 下載、workflow QA、Firebase Test Lab 概念指令與預期結果。
+- QA 通過：`scripts/qa/qa_github_actions_apk_workflow.sh`。
+- QA 通過：`scripts/qa/qa_dropbox_auth.sh`。
+問題：
+- 原本 `specs/README.md` 未列出 `keepass-spec.md`、`unit-test-spec.md`、`writing-style-spec.md`。
+- 原本 Firebase Test Lab 只在 TODO 與一句架構決策中出現，缺少來源文件中的限制與實作邊界。
+- 原本 GitHub Actions workflow 變動沒有專門 QA 腳本可重複檢查。
+處置：
+- 補齊上述文件與 QA 腳本。
+後續：
+- 待 APK 實機驗證後，決定是否建立個人 fork 的 unofficial GitHub Release。
+- 若要導入 Firebase Test Lab，先以 Robo Test smoke test 為目標，再評估是否需要測試帳號或 instrumentation tests。
+
 ## 2026-06-07：專案初始化與 Git 流程重整
 
 環境：本地開發環境 (macOS)
