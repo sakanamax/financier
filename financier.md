@@ -20,6 +20,14 @@
 3. 在該分支內，**嚴格遵守官方的開發規範**（維持全英文註解、不混入個人的 QA 架構）。
 4. 完成後，僅將此分支發送 PR 給官方 `handydevcom/financier`。
 
+### 3. 實際使用者驗證流程（Unofficial Test Builds）
+本專案不是單純為了學習 Android 開發而改造。專案負責人目前實際使用 Financier，且 Google Drive / Dropbox 同步功能確實影響日常使用。因此個人 fork 的 GitHub Actions 打包流程，主要目的不是取代官方發布，而是支援以下驗證路徑：
+
+1. 在個人分支修復 cloud sync 問題後，先由 GitHub Actions 產出 APK。
+2. 專案負責人下載 APK 並在自己的裝置上驗證同步功能。
+3. 若修復效果穩定，可在個人 fork 建立 GitHub Release，提供 unofficial test build 給相關 issue（例如 upstream Issue #25）中的使用者自行評估下載。
+4. 對外提供 APK 時，必須明確標示該 APK 不是官方版本，並提醒使用者先備份資料；因簽章不同，可能無法直接覆蓋官方 App。
+5. 驗證結果穩定後，再整理最小修復分支，送 PR 回 upstream 供官方與其他使用者受益。
 ---
 
 ## 🛠 常見開發指令與工作流 (Workflow)
