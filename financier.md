@@ -51,6 +51,7 @@ git pull --rebase upstream master
 *   `specs/` - AI 協作、TODO、QA、Unit Test、寫作風格與敏感檔案備份規範。
 *   `docs/deployment/` - 建置、部署、驗證紀錄與可重複操作 runbook。
 *   `docs/github-actions-setup.md` - GitHub Actions APK artifact、unofficial release 與 Firebase Test Lab 評估來源文件。
+*   `docs/cloud-sync-testing.md` - 雲端同步（Google Drive / Dropbox）Unit Test 補齊計畫來源文件。
 *   `scripts/qa/` - 可重複執行的 QA 腳本。
 *   `app/src/` - Android App 原始碼主目錄。
 
