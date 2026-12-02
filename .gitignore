@@ -1,20 +1,53 @@
-*.iml
+# ==========================================
+# Financier 專案 Git 版本控制排除規則
+# ==========================================
+# 目的：保護簽章金鑰與環境密鑰不進版本控制，並排除本機編譯快取、測試 APK 與開發工具雜訊
+# 原因：避免私鑰或 API 金鑰外洩造成資安風險，並維持跨平台與雲端打包工作區乾淨
+# 注意：凡於本檔排除之實體敏感憑證檔，建立後務必依 specs/keepass-spec.md 備份至 KeePassXC
+
+# ==========================================
+# 1. 敏感憑證、簽章金鑰與授權設定 (Credentials & Signing Keys)
+# ==========================================
+# 目的：排除 Release 簽章 Keystore、ACRA/簽章屬性檔、Dropbox 金鑰注入腳本與 Fastlane 憑證
+# 原因：包含應用程式簽章私鑰、後端帳密與 Google Play 服務帳號金鑰，外洩將導致嚴重資安與冒名發布風險
+# 注意：嚴禁強制 git add 以下任何檔案；建立實體檔案後請立即備份至 KeePassXC
+_prepare_dropbox_keys.sh
+fastlane/.env.default
+fastlane/fastlane_key.json
+Keys/financier.properties
+Keys/Signing.keystore
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# 2. Android / Gradle 建置產物與封裝檔 (Build Artifacts)
+# ==========================================
+# 目的：排除 Gradle 快取、編譯中間檔及產出的 APK / AAB 安裝包（含從 Actions 下載驗證之測試包）
+# 原因：皆為可由原始碼或 GitHub Actions 重建之二進位產物，納入版控會使儲存庫急速膨脹
+# 注意：測試用 untied/debug/Financier.apk 同樣受 *.apk 規則保護不進版控
 .gradle
-.idea
-/local.properties
-.DS_Store
 /build
 /classes
 /gen
 *.apk
-_prepare_dropbox_keys.sh
+*.aab
 app/release/app-release.aab
 app/release/output.json
-*.aab
 app/untied/release/output.json
 app/fdroid/release/output.json
-fastlane/.env.default
-Keys/financier.properties
-Keys/Signing.keystore
-fastlane/fastlane_key.json
 fastlane/report.xml
+
+# ==========================================
+# 3. 本機開發工具、虛擬環境與系統暫存 (IDE, Venv & OS Temp)
+# ==========================================
+# 目的：排除 Android Studio / IntelliJ 專案設定、本機 SDK 路徑、Python 虛擬環境與 macOS 暫存檔
+# 原因：包含個人電腦絕對路徑與環境快取，提交會造成跨機設定衝突與無意義 diff
+# 注意：Python 檢查或 QA 工具一律安裝於 .venv 隔離環境，禁止全域安裝
+*.iml
+.idea
+/local.properties
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]

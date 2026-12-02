@@ -1,5 +1,14 @@
+# ==========================================
+# Financier 雲端自動編譯與 APK 打包工作流
+# ==========================================
+# 目的：在 GitHub Actions Ubuntu 環境自動編譯 untiedDebug APK 並上傳為可下載 Artifact
+# 原因：採用「全雲端化 Android 開發」策略，免除本機安裝 Android Studio / SDK 的資源負擔，支援實機驗證雲端同步修復
+# 注意：目前僅建置 Debug 測試包，未載入正式 Release Keystore；未來若導入簽章或雲端測試金鑰，須透過 GitHub Secrets 注入，嚴禁明文寫入本檔
+
 name: Android CI (Auto Build APK)
 
+# ── 1. 觸發條件設定 ──
+# 目的：於個人主線 master 推送、PR 及功能分支推送時自動驗證編譯並產出測試 APK
 on:
   push:
     branches:
@@ -15,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # ── 2. 檢出原始碼與準備 JDK 17 編譯環境 ──
+      # 原因：AGP 8.1.2 與專案 targetCompatibility 需要 JDK 17，並開啟 Gradle 快取加速依賴下載
       - name: Checkout Code
         uses: actions/checkout@v4
 
@@ -25,12 +36,16 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      # ── 3. 執行 untiedDebug 編譯打包 ──
+      # 原因：untied flavor 已整合 googleplay 雲端同步原始碼，避開 fdroid 舊依賴限制，專供自用與 Issue 測試
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Build Debug APK
         run: ./gradlew assembleUntiedDebug
 
+      # ── 4. 上傳 APK 產出物供實機驗證下載 ──
+      # 注意：契約名稱固定為 financier-debug-apks，受 scripts/qa/qa_github_actions_apk_workflow.sh 守護
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
