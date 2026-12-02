@@ -2,6 +2,22 @@
 
 記錄每次部署、建置與驗證的操作結果與問題處置。
 
+## 2026-06-07：專案初始化與 Git 流程重整
+
+環境：本地開發環境 (macOS)
+目的：將本地修復的程式碼 (Cloud sync bugs) 合併回主線，並建立 AI 協作規範檔案結構。
+操作：
+- 將原專案的 origin 更改為 upstream，並綁定使用者的 GitHub Fork 作為新的 origin。
+- 完成 `fix-cloud-sync-bugs` 分支合併至 `master`。
+- 根據 `todo-spec.md` 建立 `TODO.md`，並加入 GitHub Actions 待辦。
+- 根據 `dev-spec.md` 建立 `validation_log.md` 與 `runbook.md`，完成規範導入。
+結果：
+- Git 狀態乾淨，`master` 已同步至遠端 `origin`。
+- 所有規範文件目錄結構皆已就緒。
+問題：無
+處置：無
+後續：準備開新分支進行 GitHub Actions 的 CI/CD 建置任務。
+
 ## 2026-06-08：確認 unofficial APK 驗證與發布決策
 
 環境：本地文件整理（macOS）
@@ -215,18 +231,24 @@
 - 實機安裝驗證 `untied/debug/Financier.apk`（啟動、Google Drive 與 Dropbox 同步）。
 - 從最新 `master` 切分支補齊雲端同步 Unit Test。
 
-## 2026-06-07：專案初始化與 Git 流程重整
+## 2026-12-02：自母庫 `sakana_lab` 同步最新 `specs/` 與 Antigravity `1.3.6` 門禁
 
-環境：本地開發環境 (macOS)
-目的：將本地修復的程式碼 (Cloud sync bugs) 合併回主線，並建立 AI 協作規範檔案結構。
+環境：本地開發環境（macOS）
+目的：消除 `financier` 與母庫 `/Users/max/Downloads/GitLab/sakana_lab`（HEAD `35268bc`）之間自 2026-06-07 以來的規範落差，並導入 Antigravity Stop / PreToolUse 自動化門禁與下游雙向同步指紋機制。
 操作：
-- 將原專案的 origin 更改為 upstream，並綁定使用者的 GitHub Fork 作為新的 origin。
-- 完成 `fix-cloud-sync-bugs` 分支合併至 `master`。
-- 根據 `todo-spec.md` 建立 `TODO.md`，並加入 GitHub Actions 待辦。
-- 根據 `dev-spec.md` 建立 `validation_log.md` 與 `runbook.md`，完成規範導入。
+- 使用不含 `--delete` 的 `rsync` 自 `sakana_lab` 同步全部 25 份 `specs/` 規範與 `agent_templates/antigravity/`（`.agents/` v1.3.6）。
+- 依母庫 `DOWNSTREAM_PROJECTS.md` 雙向登記協定，建立 `specs/.upstream-sync.json`（基準 commit `35268bc`、日期 `2026-12-02`、hooks `antigravity: 1.3.6`）。
+- 依新版 `todo-spec.md` 為 `TODO.md` 剩餘三個父項補拆具體子項目，並建立來源文件 `docs/upstream-issues-backlog.md`。
+- 以 `AGENT_HOOK_RUNTIME_STATE_DISABLE=1` 離線模擬測試 `.agents/scripts/` 全數 Stop 門禁腳本，並執行 `scripts/qa/` 下既有 QA 腳本。
+- 回寫登記 `financier`（`../../Github/financier`）至母庫 `DOWNSTREAM_PROJECTS.md`。
 結果：
-- Git 狀態乾淨，`master` 已同步至遠端 `origin`。
-- 所有規範文件目錄結構皆已就緒。
-問題：無
-處置：無
-後續：準備開新分支進行 GitHub Actions 的 CI/CD 建置任務。
+- `specs/` 已由舊版 9 份升級至母庫最新 25 份，並具備 `.upstream-sync.json` 追蹤指紋。
+- `.agents/` 自動化門禁（v1.3.6）全部通過離線驗證，`TODO.md` 已完全符合新版子項拆分規範。
+- 專案 QA `qa_dropbox_auth.sh` 與 `qa_github_actions_apk_workflow.sh` 皆通過。
+問題：
+- 原本 `TODO.md` 有三個父項未拆分子項目，首次執行 `check_todo_format.py` 被正確攔截。
+處置：
+- 補齊三個父項的可驗證子項目，並將上游開源貢獻背景獨立整理至 `docs/upstream-issues-backlog.md`。
+後續：
+- 依 `git-commit-spec.md` 提交同步變更。
+- 後續開發將由 `.agents/` 自動化門禁守護。
