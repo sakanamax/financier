@@ -130,3 +130,17 @@ gcloud firebase test android run \
 - Robo Test 適合確認 App 可安裝、可啟動、基本 UI 探索不 crash。
 - Robo Test 不保證能完成 Google Drive / Dropbox OAuth 或真實同步流程。
 - 若要測 cloud sync，仍應先在自己的實機上驗證，再考慮撰寫 instrumentation tests 或測試帳號流程。
+
+## 5. 🔐 需要備份的檔案（不進 git）
+
+注意：本專案目前採雲端建置 `untiedDebug` 測試包，工作區內**尚無任何已建立之實體敏感檔案**（完整清單同步維護於根目錄 `README.md`）。
+
+| 檔案 | 內容 | KeePassXC 備份方式 |
+|------|------|-------------------|
+| *(目前尚無已建立之實體敏感檔案)* | — | — |
+
+附註（已在 `.gitignore` 排除，未來若需要建置正式簽章版或啟用雲端憑證，建立後需立即備份至 KeePassXC）：
+- `Keys/financier.properties`（備註欄 + 自訂保護欄位，Entry：`financier/Keys/financier.properties`）
+- `Keys/Signing.keystore`（附件上傳，Entry：`financier/Keys/Signing.keystore`）
+- `fastlane/.env.default`、`fastlane/fastlane_key.json`（備註欄／附件，Entry：`financier/fastlane/<檔名>`）
+- `_prepare_dropbox_keys.sh`、`.env`（備註欄，Entry：`financier/<檔名>`）

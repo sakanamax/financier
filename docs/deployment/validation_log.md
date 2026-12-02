@@ -252,3 +252,22 @@
 後續：
 - 依 `git-commit-spec.md` 提交同步變更。
 - 後續開發將由 `.agents/` 自動化門禁守護。
+
+## 2026-12-02：全專案 `specs/` 合規體檢與靜態設定補強
+
+環境：本地開發環境（macOS）
+目的：針對全專案既有設定檔與腳本進行 `specs/` 合規掃描，補齊 `.gitignore`、GitHub Actions 工作流、QA 腳本之中文區段註解，以及 KeePassXC 敏感檔案備份說明區段。
+操作：
+- 依 `specs/chinese-comment-style.md` 重整 `.gitignore`（分為敏感憑證、建置產物、開發工具與 `.venv/` 三大語義區塊，補齊目的／原因／注意說明）。
+- 依 `specs/chinese-comment-style.md` 為 `.github/workflows/android-build.yml` 與 `scripts/qa/*.sh` 補齊 `# ===...===` 標頭與 `# ── 步驟 ──` 區段標記。
+- 依 `specs/keepass-spec.md` 於 `README.md` 與 `docs/deployment/runbook.md` 新增「🔐 需要備份的檔案（不進 git）」區段，確認目前無實體敏感檔，並將 `.gitignore` 排除之簽章與憑證檔列為「建立後需備份」附註。
+- 執行全倉 `check_comment_style.py` 掃描、`sh -n` 語法檢查、簡體字黑名單掃描、6 支 Stop Hooks 與專案 QA 腳本。
+結果：
+- `.gitignore`、`android-build.yml` 與 `scripts/qa/*.sh` 全數通過 `check_comment_style.py` 結構檢查。
+- `README.md` 與 `runbook.md` 已具備標準 KeePassXC 備份區段，未來建立敏感檔時可由 `check_keepass_backup.py` 自動核對。
+- Shell 語法檢查（`sh -n`）、QA 腳本與 6 支 Stop Hooks 全數通過。
+問題：無
+處置：無
+後續：
+- 實機安裝驗證 `untied/debug/Financier.apk`。
+- 依 `TODO.md` 推進雲端同步 Unit Test 補齊。
