@@ -7,7 +7,7 @@
 
 前置條件：
 - GitHub fork 已設定為 `origin`。
-- 目前工作分支為 `feature/github-actions` 或其他符合 workflow trigger 的 `feature/**` 分支。
+- 目前工作分支為 `master` 或符合 workflow trigger 的 `feature/**` 分支。
 - `.github/workflows/android-build.yml` 已存在。
 
 確認分支與遠端：
@@ -18,15 +18,16 @@ git remote -v
 ```
 
 預期結果：
-- 分支顯示 `feature/github-actions`。
+- 分支顯示 `master`（或開發中的 `feature/<name>`）。
 - `origin` 指向個人 fork，例如 `git@github.com:sakanamax/financier.git`。
 
 ## 2. 服務部署 / 打包 (APK)
 推送分支以觸發 GitHub Actions：
 
 ```bash
-git push origin feature/github-actions
+git push origin master
 ```
+（若在功能分支開發，改推 `git push origin feature/<name>`）
 
 預期結果：
 - GitHub Actions 產生一筆新的 workflow run。
@@ -36,7 +37,7 @@ git push origin feature/github-actions
 使用 GitHub CLI 查看最近的 workflow run：
 
 ```bash
-gh run list --branch feature/github-actions --limit 5
+gh run list --branch master --limit 5
 ```
 
 預期結果：

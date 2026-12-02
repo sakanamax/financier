@@ -7,7 +7,7 @@
 
 ## CI/CD 與自動化
 
-- [ ] **設定 GitHub Actions 自動打包 APK** `[Branch: feature/github-actions]`：建立可下載 APK 的測試發布流程，用來驗證 Google Drive / Dropbox 同步修復，並在需要時提供給 Issue #25 使用者測試。→ [`docs/github-actions-setup.md`](./docs/github-actions-setup.md)
+- [ ] **設定 GitHub Actions 自動打包 APK**：建立可下載 APK 的測試發布流程，用來驗證 Google Drive / Dropbox 同步修復，並在需要時提供給 Issue #25 使用者測試。→ [`docs/github-actions-setup.md`](./docs/github-actions-setup.md)
   - [ ] 安裝並實機驗證 `untied/debug/Financier.apk`，確認 App 啟動、Google Drive 同步與 Dropbox 同步
   - [ ] 評估是否將驗證過的 APK 發布到個人 fork 的 GitHub Release，並清楚標示為 unofficial test build
   - [ ] （進階）評估串接 Firebase Test Lab，自動執行 Robo 測試以驗證 APK 穩定性
