@@ -175,6 +175,27 @@
 - 待 APK 實機驗證後，決定是否建立個人 fork 的 unofficial GitHub Release。
 - 若要導入 Firebase Test Lab，先以 Robo Test smoke test 為目標，再評估是否需要測試帳號或 instrumentation tests。
 
+## 2026-12-02：分支歷史 Rebase 對齊主線與 GitHub Actions 驗證
+
+環境：本地開發環境（macOS）與 GitHub Actions `ubuntu-latest` runner
+目的：將 `feature/github-actions` rebase 到已對齊 `upstream/master` 的本地 `master`，消除重複 commits 並保留雙邊待辦，確認重整後雲端 APK 打包依然正常。
+操作：
+- 整理未提交文件（`TODO.md`、`financier.md`、`docs/github-actions-setup.md`、`docs/cloud-sync-testing.md`）並建立本地 commit。
+- 執行 `git rebase master`，自動略過兩筆重複 cherry-pick commits（`404df8b`、`14b7172`），手動合併 `TODO.md` 與 `financier.md` 衝突，保留 `master` 上的開源貢獻待辦（Issue #7、Issue #29）。
+- 執行 `scripts/qa/qa_dropbox_auth.sh` 與 `scripts/qa/qa_github_actions_apk_workflow.sh` 確認 QA 全數通過。
+- 使用 `git push --force-with-lease origin feature/github-actions` 推送 commit `b7f57e3`，觸發並監看 GitHub Actions run `46905454600`。
+結果：
+- 分支歷史已線性對齊 `upstream/master` -> `master` -> `feature/github-actions`，未來合併回 `master` 可直接 fast-forward。
+- QA 腳本 `qa_dropbox_auth.sh` 與 `qa_github_actions_apk_workflow.sh` 皆以 exit code 0 通過。
+- GitHub Actions run `46905454600`（`https://github.com/sakanamax/financier/actions/runs/46905454600`）歷時 2m47s 成功完成 `Build APK` 並上傳 artifact。
+問題：
+- Actions annotations 提醒 `actions/checkout@v4`、`actions/setup-java@v4`、`actions/upload-artifact@v4` 的 Node.js 20 棄用與 `setup-java@v5` 升級建議（目前已自動在 Node.js 24 執行，不影響打包結果）。
+處置：
+- 維持現有穩定 workflow，後續調整 CI 時再視需求一併升級 action 版本與評估 `paths-ignore`。
+後續：
+- 實機安裝驗證 `untied/debug/Financier.apk`（啟動、Google Drive 與 Dropbox 同步）。
+- 依 `docs/cloud-sync-testing.md` 補齊雲端同步 Unit Test。
+
 ## 2026-06-07：專案初始化與 Git 流程重整
 
 環境：本地開發環境 (macOS)
