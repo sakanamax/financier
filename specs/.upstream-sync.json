@@ -1,0 +1,11 @@
+{
+  "upstream_repo": "sakana_lab",
+  "upstream_commit": "35268bc",
+  "synced_at": "2026-12-02",
+  "synced_components": {
+    "specs": true,
+    "hooks": {
+      "antigravity": "1.3.6"
+    }
+  }
+}

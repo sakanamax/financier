@@ -1,0 +1,77 @@
+{
+  "chinese-comment-style-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/scripts/run_with_runtime_state.py\" Stop check_comment_style.py",
+        "timeout": 15
+      }
+    ]
+  },
+  "dev-spec-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/scripts/run_with_runtime_state.py\" Stop check_dev_spec.py",
+        "timeout": 15
+      }
+    ]
+  },
+  "keepass-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/scripts/run_with_runtime_state.py\" Stop check_keepass_backup.py",
+        "timeout": 15
+      }
+    ]
+  },
+  "qa-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/scripts/run_with_runtime_state.py\" Stop check_qa_execution.py",
+        "timeout": 30
+      }
+    ]
+  },
+  "unit-test-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/scripts/run_with_runtime_state.py\" Stop check_unit_test.py",
+        "timeout": 30
+      }
+    ]
+  },
+  "todo-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/scripts/run_with_runtime_state.py\" Stop check_todo_format.py",
+        "timeout": 15
+      }
+    ]
+  },
+  "git-command-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/scripts/run_with_runtime_state.py\" PreToolUse check_git_command.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+# 本機 Hook 實機驗證快照、鎖定檔與 Python 編譯快取，不得納入版本控制
+runtime-state.local.json
+runtime-state.local.lock
+.runtime-state.local.*.tmp
+__pycache__/
+*.py[cod]

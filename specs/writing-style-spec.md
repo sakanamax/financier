@@ -1,5 +1,9 @@
 # 寫作風格規範
 
+> 最後更新：2026-11-21
+>
+> 維護要求：新增、刪除或修改本文件的實質內容時，必須同步更新上方「最後更新」日期（格式：`YYYY-MM-DD`）。僅複製或搬移檔案而未改變內容時，不得更新日期。
+
 適用情境：任何由 AI 工具協作撰寫部落格文章，需模仿作者（Max）個人筆記風格的情境。
 
 ---
@@ -14,7 +18,7 @@
 
 **提示詞範例：**
 
-> 請遵照 `specs/writing-style-spec.md`，幫我寫一篇關於「OpenSpec 安裝小記」的部落格文章。環境：macOS 26.3 / Node.js 26.0.0。步驟包含：npm 全域安裝、openspec init、基本指令 /opsx:propose 與 /opsx:apply。輸出 HTML。
+> 請遵照 `specs/writing-style-spec.md`，幫我寫一篇關於「OpenSpec 2.x 安裝小記」的部落格文章。環境：macOS 26.5 / Node.js 26.0.0。步驟包含：npm 全域安裝、openspec init、基本技能 /openspec-propose 與 /openspec-apply-change。輸出 HTML。
 
 **AI 會自動：**
 
@@ -110,7 +114,7 @@
 <ul style="margin-top:4px;margin-bottom:0;padding-inline-start:24px;">
 <li style="font-size:18px;line-height:1.85">macOS 26.5</li>
 <li style="font-size:18px;line-height:1.85">Node.js v26.0.0</li>
-<li style="font-size:18px;line-height:1.85">OpenSpec 1.3.1</li>
+<li style="font-size:18px;line-height:1.85">OpenSpec 2.1.1</li>
 </ul>
 ```
 
@@ -133,13 +137,9 @@
 ```
 安裝完後確認一下結構：
 
-.claude/
-├── commands/opsx/
-│   ├── apply.md
-│   ├── archive.md
-│   ├── explore.md
-│   └── propose.md
+.agents/
 └── skills/
+    ├── .openspec-target
     ├── openspec-apply-change
     ├── openspec-archive-change
     ├── openspec-explore

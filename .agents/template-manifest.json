@@ -1,0 +1,26 @@
+{
+  "template_name": "antigravity",
+  "template_version": "1.3.6",
+  "last_updated": "2026-11-22",
+  "target_tool": "Google Antigravity",
+  "implementation_status": "offline_validated",
+  "runtime_verification": {
+    "mode": "automatic_per_clone",
+    "state_file": ".agents/runtime-state.local.json",
+    "config_file": ".agents/hooks.json",
+    "required_events": [
+      "PreToolUse",
+      "Stop"
+    ]
+  },
+  "applied_specs": [
+    "specs/antigravity-hook-spec.md",
+    "specs/chinese-comment-style.md",
+    "specs/dev-spec.md",
+    "specs/git-commit-spec.md",
+    "specs/keepass-spec.md",
+    "specs/qa-spec.md",
+    "specs/todo-spec.md",
+    "specs/unit-test-spec.md"
+  ]
+}
