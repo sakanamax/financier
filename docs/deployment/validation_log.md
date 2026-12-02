@@ -283,7 +283,11 @@
 - 在 `app/build.gradle` 掛載 `testUntied` 讀取 `src/testGoogleplay/java`，於 `.github/workflows/android-build.yml` 新增 `Run Cloud Sync Unit Tests` 步驟，並同步更新 `qa_github_actions_apk_workflow.sh`。
 結果：
 - 本機 QA 腳本（`qa_dropbox_auth.sh`、`qa_github_actions_apk_workflow.sh`）與 6 支 Stop Hooks 全數通過。
-- 待推送分支至 GitHub Actions 驗收雲端 JUnit 執行結果後回填 run ID。
-問題：無
-處置：無
-後續：推送 `feature/cloud-sync-unit-tests` 至遠端觀察 GitHub Actions 測試執行結果。
+- 首次推送觸發 run `46916859712`：`:app:compileUntiedDebugUnitTestKotlin`（`GoogleDriveClientTest.kt`）與 `DropboxTest.java` 皆無編譯錯誤，但因既有舊測試失敗於 `:app:compileUntiedDebugUnitTestJavaWithJavac`。
+問題：
+- 上游先前將 `CategoryEntity` 轉寫為 Kotlin 時，`fun addChild(category: T, uniqueOnly: Boolean = true)` 漏加 `@JvmOverloads`，導致舊 Java 測試 `CategoryTreeTest.java` 找不到單參數 `addChild(Category)`（6 個編譯錯誤）。
+- 舊測試 `LegacyDatabaseRestoreTest.java` 引用未隨 JUnit 4 附帶的 `org.hamcrest.Matchers.is`（6 個編譯錯誤）。
+處置：
+- 於 `CategoryEntity.kt` 的 `addChild` 補上 `@JvmOverloads`。
+- 將 `LegacyDatabaseRestoreTest.java` 的 `org.hamcrest.Matchers.is` 改為 JUnit 4 內建 `hamcrest-core` 提供的 `org.hamcrest.CoreMatchers.is`。
+後續：提交舊測試編譯相容性修正並重新推送，觀察下一次 GitHub Actions 單元測試執行結果。

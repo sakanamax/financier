@@ -36,6 +36,8 @@ open class CategoryEntity<T : CategoryEntity<T>> : MyEntity() {
     val parentId: Long
         get() = if (parent != null) parent!!.id else 0
 
+    // 加上 @JvmOverloads 產生單參數多載方法，維持與既有 Java 呼叫端及單元測試（CategoryTreeTest）相容
+    @JvmOverloads
     fun addChild(category: T, uniqueOnly: Boolean = true) {
         if (children == null) {
             children = CategoryTree()
