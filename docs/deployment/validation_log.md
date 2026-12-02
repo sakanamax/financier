@@ -196,6 +196,25 @@
 - 實機安裝驗證 `untied/debug/Financier.apk`（啟動、Google Drive 與 Dropbox 同步）。
 - 依 `docs/cloud-sync-testing.md` 補齊雲端同步 Unit Test。
 
+## 2026-12-02：快轉合併 GitHub Actions 至 `master` 並清理分支
+
+環境：本地開發環境（macOS）與 GitHub Actions `ubuntu-latest` runner
+目的：將已完成驗證的 `feature/github-actions` 基礎建設快轉合併回個人主線 `master`，清理已完成分支，並驗證 `master` 主線觸發雲端打包正常。
+操作：
+- 執行 `git checkout master && git merge --ff-only feature/github-actions` 完成無衝突快轉合併。
+- 執行 `git branch -d feature/github-actions` 與 `git push origin --delete feature/github-actions` 移除本地與遠端舊分支。
+- 更新 `TODO.md`（移除 `[Branch: feature/github-actions]` 標記）與 `docs/deployment/runbook.md`（將預設工作分支與查詢指令更新為 `master`）。
+- 執行 `scripts/qa/qa_dropbox_auth.sh` 與 `scripts/qa/qa_github_actions_apk_workflow.sh` 驗證通過。
+- 推送 commit `a085dd8` 至 `origin/master`，觸發並監看 `master` 分支首次 GitHub Actions run `46907282358`。
+結果：
+- 本地與遠端 `feature/github-actions` 已刪除，所有 CI workflow、QA 腳本與規範文件皆已併入 `master`。
+- `master` 分支首次 GitHub Actions run `46907282358`（`https://github.com/sakanamax/financier/actions/runs/46907282358`）歷時 3m24s 成功完成 `Build APK` 並上傳 `financier-debug-apks` artifact。
+問題：無
+處置：無
+後續：
+- 實機安裝驗證 `untied/debug/Financier.apk`（啟動、Google Drive 與 Dropbox 同步）。
+- 從最新 `master` 切分支補齊雲端同步 Unit Test。
+
 ## 2026-06-07：專案初始化與 Git 流程重整
 
 環境：本地開發環境 (macOS)
