@@ -48,10 +48,12 @@ git pull --rebase upstream master
 
 *   `financier.md` - 本文件，專案的知識大門。
 *   `TODO.md` - 唯一待辦入口，只列未完成項目。
-*   `specs/` - AI 協作、TODO、QA、Unit Test、寫作風格與敏感檔案備份規範。
+*   `.agents/` - Google Antigravity 自動化門禁（Stop / PreToolUse Hooks 與規則鏡像）。
+*   `specs/` - 自 `sakana_lab` 母庫同步之 AI 協作、TODO、QA、Unit Test、Git Commit 與資安規範（含 `.upstream-sync.json` 同步指紋）。
 *   `docs/deployment/` - 建置、部署、驗證紀錄與可重複操作 runbook。
 *   `docs/github-actions-setup.md` - GitHub Actions APK artifact、unofficial release 與 Firebase Test Lab 評估來源文件。
 *   `docs/cloud-sync-testing.md` - 雲端同步（Google Drive / Dropbox）Unit Test 補齊計畫來源文件。
+*   `docs/upstream-issues-backlog.md` - 回饋官方開源倉庫（Issue #7、Issue #29）之待辦背景來源文件。
 *   `scripts/qa/` - 可重複執行的 QA 腳本。
 *   `app/src/` - Android App 原始碼主目錄。
 

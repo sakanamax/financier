@@ -15,8 +15,14 @@
 ## 技術債 (Tech Debt)
 
 - [ ] **補齊雲端同步功能的 Unit Test**：針對 `GoogleDriveClient.kt` 與 `Dropbox.java` 的修復，補寫能重現 0 byte 上傳及 PKCE 驗證的測試案例。→ [`docs/cloud-sync-testing.md`](./docs/cloud-sync-testing.md)
+  - [ ] 為 `GoogleDriveClient.kt` 補寫防空檔（0 byte）上傳與上傳失敗錯誤回傳的單元測試
+  - [ ] 為 `Dropbox.java` 補寫 `startOAuth2PKCE` 認證流程與 `APP_KEY` 非空驗證的單元測試
 
 ## 開源貢獻
 
-- [ ] **修復 Issue #7** `[Branch: 尚未建立 (建議 fix-issue-7)]`：Google Drive 每次備份皆建立新資料夾的 bug。→ [`financier.md`](./financier.md)
-- [ ] **處理 Issue #29** `[Branch: 尚未建立 (建議 fix-issue-29)]`：UI 文字顏色不易閱讀的問題。→ [`financier.md`](./financier.md)
+- [ ] **修復 Issue #7**：修正 Google Drive 每次備份皆重複建立新資料夾的問題。→ [`docs/upstream-issues-backlog.md`](./docs/upstream-issues-backlog.md)
+  - [ ] 從 `upstream/master` 切出 `fix-issue-7`，盤點 `GoogleDriveClient` 資料夾查詢條件並重現問題
+  - [ ] 修正資料夾重用邏輯、補齊測試並提交英文 PR 回 upstream
+- [ ] **處理 Issue #29**：改善特定畫面下 UI 文字顏色對比度不足不易閱讀的問題。→ [`docs/upstream-issues-backlog.md`](./docs/upstream-issues-backlog.md)
+  - [ ] 從 `upstream/master` 切出 `fix-issue-29`，盤點問題畫面對應的 layout 與 color 資源設定
+  - [ ] 調整文字顏色對比度、驗證顯示效果並提交英文 PR 回 upstream
