@@ -36,10 +36,13 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      # ── 3. 執行 untiedDebug 編譯打包 ──
-      # 原因：untied flavor 已整合 googleplay 雲端同步原始碼，避開 fdroid 舊依賴限制，專供自用與 Issue 測試
+      # ── 3. 執行雲端同步單元測試與 untiedDebug 編譯打包 ──
+      # 原因：先驗證 GoogleDriveClient 與 Dropbox 單元測試通過，再產出供自用與 Issue 測試的 untiedDebug APK
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+
+      - name: Run Cloud Sync Unit Tests
+        run: ./gradlew testUntiedDebugUnitTest --tests "com.handydev.main.googledrive.GoogleDriveClientTest" --tests "com.handydev.financier.export.dropbox.DropboxTest"
 
       - name: Build Debug APK
         run: ./gradlew assembleUntiedDebug

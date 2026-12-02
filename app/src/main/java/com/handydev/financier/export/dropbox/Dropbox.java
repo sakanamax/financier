@@ -15,6 +15,7 @@ import com.dropbox.core.DbxException;
 import com.dropbox.core.DbxRequestConfig;
 import com.dropbox.core.android.Auth;
 import com.dropbox.core.http.OkHttp3Requestor;
+import com.dropbox.core.oauth.DbxCredential;
 import com.dropbox.core.util.IOUtil;
 import com.dropbox.core.v2.DbxClientV2;
 import com.dropbox.core.v2.files.FileMetadata;
@@ -22,7 +23,6 @@ import com.dropbox.core.v2.files.ListFolderResult;
 import com.dropbox.core.v2.files.Metadata;
 import com.dropbox.core.v2.files.WriteMode;
 
-import com.handydev.financier.BuildConfig;
 import com.handydev.financier.R;
 import com.handydev.financier.export.ImportExportException;
 import com.handydev.financier.utils.MyPreferences;
@@ -34,15 +34,80 @@ import java.util.*;
 
 public class Dropbox {
 
-    private static final String APP_KEY = "30hmhyk6llupt3j";
+    static final String APP_KEY = "30hmhyk6llupt3j";
+
+    // ── 可測試性接縫（Seam）介面定義 ──
+    // 目的：將靜態 Android SDK 呼叫（Auth.startOAuth2PKCE、MyPreferences）封裝為套件可見介面。
+    // 原因：正式環境維持 100% 原有行為，單元測試則可在純 JVM 環境驗證 PKCE 啟動參數與授權狀態流轉。
+    interface PkceAuthStarter {
+        void start(Context context, String appKey, DbxRequestConfig requestConfig);
+    }
+
+    interface CredentialSupplier {
+        DbxCredential get();
+    }
+
+    interface TokenStore {
+        String getToken();
+        void saveToken(String token);
+        void removeToken();
+    }
 
     private final Context context;
+    private final PkceAuthStarter authStarter;
+    private final CredentialSupplier credentialSupplier;
+    private final TokenStore tokenStore;
 
     private boolean startedAuth = false;
     private DbxClientV2 dropboxClient;
 
     public Dropbox(Context context) {
+        this(
+                context,
+                new PkceAuthStarter() {
+                    @Override
+                    public void start(Context ctx, String appKey, DbxRequestConfig requestConfig) {
+                        Auth.startOAuth2PKCE(ctx, appKey, requestConfig);
+                    }
+                },
+                new CredentialSupplier() {
+                    @Override
+                    public DbxCredential get() {
+                        return Auth.getDbxCredential();
+                    }
+                },
+                new TokenStore() {
+                    @Override
+                    public String getToken() {
+                        return MyPreferences.getDropboxAuthToken(context);
+                    }
+
+                    @Override
+                    public void saveToken(String token) {
+                        MyPreferences.storeDropboxKeys(context, token);
+                    }
+
+                    @Override
+                    public void removeToken() {
+                        MyPreferences.removeDropboxKeys(context);
+                    }
+                },
+                null
+        );
+    }
+
+    Dropbox(
+            Context context,
+            PkceAuthStarter authStarter,
+            CredentialSupplier credentialSupplier,
+            TokenStore tokenStore,
+            DbxClientV2 dropboxClient
+    ) {
         this.context = context;
+        this.authStarter = authStarter;
+        this.credentialSupplier = credentialSupplier;
+        this.tokenStore = tokenStore;
+        this.dropboxClient = dropboxClient;
     }
 
     public void startAuth() {
@@ -50,19 +115,19 @@ public class Dropbox {
         DbxRequestConfig requestConfig = DbxRequestConfig.newBuilder("Financier")
                 .withHttpRequestor(new OkHttp3Requestor(OkHttp3Requestor.defaultOkHttpClient()))
                 .build();
-        Auth.startOAuth2PKCE(context, APP_KEY, requestConfig);
+        authStarter.start(context, APP_KEY, requestConfig);
     }
 
     public void completeAuth() {
         try {
-            com.dropbox.core.oauth.DbxCredential credential = Auth.getDbxCredential();
+            DbxCredential credential = credentialSupplier.get();
             if (startedAuth && credential != null) {
                 try {
                     String refreshToken = credential.getRefreshToken();
                     if (refreshToken != null) {
-                        MyPreferences.storeDropboxKeys(context, refreshToken);
+                        tokenStore.saveToken(refreshToken);
                     } else {
-                        MyPreferences.storeDropboxKeys(context, credential.getAccessToken());
+                        tokenStore.saveToken(credential.getAccessToken());
                     }
                 } catch (IllegalStateException e) {
                     Log.i("Financier", "Error authenticating Dropbox", e);
@@ -74,7 +139,7 @@ public class Dropbox {
     }
 
     public void deAuth() {
-        MyPreferences.removeDropboxKeys(context);
+        tokenStore.removeToken();
         if (dropboxClient != null) {
             try {
                 dropboxClient.auth().tokenRevoke();
@@ -85,23 +150,26 @@ public class Dropbox {
         }
     }
 
+    // ── 判斷 Token 類型並建立憑證 ──
+    // 目的：根據儲存的 Token 長度，自動判斷是舊版的 Access Token 還是新版 PKCE 的 Refresh Token。
+    // 原因：Dropbox SDK 升級後支援 PKCE，但為了相容舊用戶已儲存的長效 Token，在此利用長度做 fallback 判斷。
+    // 注意：此區段涉及使用者 Dropbox 的敏感授權憑證，嚴禁在此處印出 Token 的內容！
+    static DbxCredential buildCredentialFromToken(String token) {
+        if (token.length() < 50) {
+            return new DbxCredential("dummy_token", -1L, token, APP_KEY);
+        } else {
+            return new DbxCredential(token, -1L, null, APP_KEY);
+        }
+    }
+
     private boolean authSession() {
-        String token = MyPreferences.getDropboxAuthToken(context);
+        String token = tokenStore.getToken();
         if (token != null) {
             if (dropboxClient == null) {
                 DbxRequestConfig requestConfig = DbxRequestConfig.newBuilder("Financier")
                         .withHttpRequestor(new OkHttp3Requestor(OkHttp3Requestor.defaultOkHttpClient()))
                         .build();
-                // ── 判斷 Token 類型並建立憑證 ──
-                // 目的：根據儲存的 Token 長度，自動判斷是舊版的 Access Token 還是新版 PKCE 的 Refresh Token。
-                // 原因：Dropbox SDK 升級後支援 PKCE，但為了相容舊用戶已儲存的長效 Token，在此利用長度做 fallback 判斷。
-                // 注意：此區段涉及使用者 Dropbox 的敏感授權憑證，嚴禁在此處印出 Token 的內容！
-                com.dropbox.core.oauth.DbxCredential credential;
-                if (token.length() < 50) {
-                    credential = new com.dropbox.core.oauth.DbxCredential("dummy_token", -1L, token, APP_KEY);
-                } else {
-                    credential = new com.dropbox.core.oauth.DbxCredential(token, -1L, null, APP_KEY);
-                }
+                DbxCredential credential = buildCredentialFromToken(token);
                 dropboxClient = new DbxClientV2(requestConfig, credential);
             }
             return true;

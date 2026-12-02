@@ -271,3 +271,19 @@
 後續：
 - 實機安裝驗證 `untied/debug/Financier.apk`。
 - 依 `TODO.md` 推進雲端同步 Unit Test 補齊。
+
+## 2026-12-02：補寫雲端同步單元測試並串接 GitHub Actions 執行
+
+環境：本地開發環境（macOS）與 GitHub Actions `ubuntu-latest` runner
+目的：針對 `GoogleDriveClient.kt`（防 0-byte 空檔上傳與錯誤回傳）與 `Dropbox.java`（`APP_KEY` 非空、PKCE 啟動與憑證分流）進行最小可測試性接縫重構並補齊 AAA 三態單元測試，透過雲端 CI 執行驗收。
+操作：
+- 建立 `feature/cloud-sync-unit-tests` 分支，並依 `todo-spec.md` 將任務移至 `TODO.md` 的 `## 進行中`。
+- 為 `GoogleDriveClient.kt` 新增 `internal` 測試建構子接縫，建立 `GoogleDriveClientTest.kt`（5 個案例：正常非空位元組攔截、0-byte 邊界、缺少連線回傳 `false`、網路 `IOException` 傳遞、未連線拋出例外）。
+- 為 `Dropbox.java` 抽出套件可見接縫介面與 `buildCredentialFromToken` 純函式，建立 `DropboxTest.java`（7 個案例：`APP_KEY` 非空、`startOAuth2PKCE` 參數、refreshToken / accessToken 儲存與 fallback、未啟動授權防誤寫、長短 Token 分流、未授權拋出 `ImportExportException`）。
+- 在 `app/build.gradle` 掛載 `testUntied` 讀取 `src/testGoogleplay/java`，於 `.github/workflows/android-build.yml` 新增 `Run Cloud Sync Unit Tests` 步驟，並同步更新 `qa_github_actions_apk_workflow.sh`。
+結果：
+- 本機 QA 腳本（`qa_dropbox_auth.sh`、`qa_github_actions_apk_workflow.sh`）與 6 支 Stop Hooks 全數通過。
+- 待推送分支至 GitHub Actions 驗收雲端 JUnit 執行結果後回填 run ID。
+問題：無
+處置：無
+後續：推送 `feature/cloud-sync-unit-tests` 至遠端觀察 GitHub Actions 測試執行結果。

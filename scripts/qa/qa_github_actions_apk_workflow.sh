@@ -27,7 +27,10 @@ assert_true "$([ "$HAS_FEATURE_TRIGGER" -gt 0 ] && echo 'true' || echo 'false')"
 HAS_JDK_17=$(grep -c "java-version: '17'" "$WORKFLOW")
 assert_true "$([ "$HAS_JDK_17" -gt 0 ] && echo 'true' || echo 'false')" "Workflow 使用 JDK 17"
 
-# ── 3. 驗證打包指令與產出物上傳契約 ──
+# ── 3. 驗證單元測試、打包指令與產出物上傳契約 ──
+HAS_UNIT_TEST=$(grep -c "./gradlew testUntiedDebugUnitTest" "$WORKFLOW")
+assert_true "$([ "$HAS_UNIT_TEST" -gt 0 ] && echo 'true' || echo 'false')" "Workflow 執行 testUntiedDebugUnitTest 單元測試"
+
 HAS_UNTIED_BUILD=$(grep -c "./gradlew assembleUntiedDebug" "$WORKFLOW")
 assert_true "$([ "$HAS_UNTIED_BUILD" -gt 0 ] && echo 'true' || echo 'false')" "Workflow 執行 assembleUntiedDebug"
 

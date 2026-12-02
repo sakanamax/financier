@@ -118,6 +118,9 @@ android {
             java.srcDirs += ['src/googleplay/java']
             res.srcDirs += ['src/googleplay/res']
         }
+        testUntied {
+            java.srcDirs += ['src/testGoogleplay/java']
+        }
     }
     packagingOptions {
         resources {

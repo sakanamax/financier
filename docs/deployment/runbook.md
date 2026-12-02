@@ -32,7 +32,8 @@ git push origin master
 預期結果：
 - GitHub Actions 產生一筆新的 workflow run。
 - Workflow 名稱為 `Android CI (Auto Build APK)`。
-- `Build Debug APK` step 會執行 `./gradlew assembleUntiedDebug`。
+- `Run Cloud Sync Unit Tests` step 會先執行 `GoogleDriveClientTest` 與 `DropboxTest` 單元測試。
+- `Build Debug APK` step 會接著執行 `./gradlew assembleUntiedDebug`。
 
 使用 GitHub CLI 查看最近的 workflow run：
 
