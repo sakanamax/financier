@@ -37,8 +37,8 @@
 - **正統修復方案**：改用 Dropbox SDK 內建之 `DbxCredential.Writer.writeToString(credential)` 將完整憑證（含 `access_token`、`expires_at`、`refresh_token`、`app_key`）序列化為 JSON 字串存入 `SharedPreferences`；讀取時若為 JSON（以 `{` 開頭並由 `DbxCredential.Reader.readFully()` 解析）則完整還原支援自動換票之 `DbxCredential`，僅在非 JSON 字串時才 fallback 為舊版長效 Access Token，徹底消除長度猜測。
 
 ### 任務清單
-- [ ] 改用 `DbxCredential.Writer` / `Reader` 儲存與還原憑證（保留舊版長效 Token 相容），更新單元測試與 QA 腳本並通過 CI
-- [ ] 合併回個人 `master`，並從 `upstream/master` 切出純英文分支 `fix-dropbox-credential` 提交 PR 回 upstream
+- [x] 改用 `DbxCredential.Writer` / `Reader` 儲存與還原憑證（保留舊版長效 Token 相容），更新單元測試與 QA 腳本並通過 CI（2026-12-03 於 `feature/fix-dropbox-credential` 通過 GitHub Actions Run `47140933086`，全套 278 項單元測試一次通過）
+- [x] 合併回個人 `master`，並從 `upstream/master` 切出純英文分支 `fix-dropbox-credential` 提交 PR 回 upstream（2026-12-03 已快轉合併回個人 `master`，並自 `upstream/master` 送出純英文 PR [#36](https://github.com/handydevcom/financier/pull/36) 結案）
 
 ---
 

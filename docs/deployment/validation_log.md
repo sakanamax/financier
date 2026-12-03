@@ -393,8 +393,26 @@
 結果：
 - 本機 `qa_dropbox_auth.sh`、`qa_github_actions_apk_workflow.sh` 與 `qa_google_drive_folder_reuse.sh` 全數以 exit code 0 通過。
 - 6 支 Antigravity Stop Hooks 全數通過。
-問題：本機無 Android SDK，Java 編譯與全套 278 項單元測試需推送至 GitHub Actions 驗證。
-處置：待使用者確認後提交並推送 `feature/fix-dropbox-credential` 觸發雲端 CI。
+- 推送 commit `5ea9743` 觸發 GitHub Actions run `47140933086`（`https://github.com/sakanamax/financier/actions/runs/47140933086`）：歷時 2m12s **全專案 278 個單元測試（含 8 項 Dropbox 憑證與錯誤處理測試）100% 一次通過**，並順利完成 `Build Debug APK` 與 `Upload Debug APK Artifact`。
+問題：無
+處置：無
 後續：
 - 確認 GitHub Actions 278 個單元測試綠燈後合併回個人 `master`。
 - 從 `upstream/master` 切出純英文分支 `fix-dropbox-credential` 提交開源補強 PR 回 `handydevcom/financier`。
+
+## 2026-12-03：Issue #25 Dropbox 憑證補強結案合併回 `master` 並提交上游 PR #36
+
+環境：本地開發環境（macOS）與 GitHub 遠端（`origin` / `upstream`）
+目的：將通過 278 項單元測試驗證的 Dropbox `DbxCredential` JSON 序列化補強依雙軌策略送出純英文 PR 至上游，並快轉合併回個人主線 `master` 結案。
+操作：
+- 透過獨立 `git worktree` 自 `upstream/master`（`c96c6d1`）建立純淨分支 `fix-dropbox-credential`。
+- 寫入純英文版 `Dropbox.java` 與 `DropboxTest.java`，以腳本確認 0 非 ASCII 字元且無混入個人 CI 或門禁設定，提交 commit `71d32d8` 並推送至 `origin/fix-dropbox-credential`。
+- 透過 `gh pr create` 向上游建立 Pull Request [#36](https://github.com/handydevcom/financier/pull/36)，並移除暫存 worktree。
+- 依 `specs/todo-spec.md` 從 `TODO.md` 移除已結案之 Dropbox 憑證序列化任務、將下一站「實機驗證與非官方測試版 APK 發布評估」移至 `## 進行中`，並於 `docs/upstream-issues-backlog.md` 標記 `[x]` 與補上結案說明。
+- 將 `feature/fix-dropbox-credential` 快轉合併回個人 `master`、推送 `origin/master`，並清理已完成之 `feature/fix-dropbox-credential` 遠端與本地分支。
+結果：
+- 上游開源貢獻 PR [#36](https://github.com/handydevcom/financier/pull/36) 已成功建立（狀態 `OPEN`，僅異動 2 個目標檔案）。
+- 個人 `master` 已整合 Issue #7 與 Issue #25 雙重修復及全套 278 項單元測試防護。
+問題：無
+處置：無
+後續：推進第 3 站「實機驗證與非官方測試版 APK 發布評估」（下載最新 APK 實機測試 Dropbox 授權備份與還原，並評估個人固定簽章 Keystore 與個人 Fork Release）。
