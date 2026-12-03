@@ -20,6 +20,13 @@ Financier 目前的實際使用痛點集中在 Google Drive 與 Dropbox 同步�
 
 ## 驗證方式
 
-- Unit test 依 `specs/unit-test-spec.md` 補齊正常、邊界與錯誤情境（共 12 個案例，已於 GitHub Actions run `46917639400` 執行 `:app:testUntiedDebugUnitTest` 全數通過）。
+- Unit test 依 `specs/unit-test-spec.md` 補齊正常、邊界與錯誤情境（共 12 個案例，已於 GitHub Actions run `46917639400` 與全量測試 run `47128070644` 執行 `:app:testUntiedDebugUnitTest` 全數通過）。
 - 既有 shell QA `scripts/qa/qa_dropbox_auth.sh` 只作為設定檢查，不取代 unit test。
 - 實機 APK 驗證仍用來確認真實 Google Drive / Dropbox 帳號與雲端檔案流程。
+
+## 結案狀態
+
+- 狀態：已完成結案
+- 完成日期：2026-12-03
+- 確認方式：GitHub Actions run `46917639400`（雲端同步專項 12 案例通過）與 run `47128070644`（升級 Robolectric `4.11.1` 後全專案 **273 個單元測試 100% 通過**）
+- 結案說明：已完成 `GoogleDriveClient.kt`（5 案例）與 `Dropbox.java`（7 案例）可測試性接縫重構與三態測試覆蓋，並順手修復上游遺留之分類快取跨庫污染、空分類標題 NPE、CSV 轉帳匯出、同毫秒滾動餘額與月排程時間歸零共 6 處缺陷，納入 CI 每次自動執行守護。

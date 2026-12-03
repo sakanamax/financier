@@ -318,4 +318,22 @@
   3. 修正 `DatabaseAdapter` 內 `running_balance` 同毫秒交易的前後筆判定條件（加入 `datetime = ? and transaction_id < / > ?`）。
   4. 將 `TransactionTitleUtils.kt` 的 `category` 參數改為可空 `String?`，並於 `CsvExport.getCategoryById` 補上 `category == null` 防呆。
   5. 修正 `RecurrenceIteratorFactory.java` 在 `YEARLY` / `MONTHLY` 搭配 `BYSETPOS` 回推月初時誤將時分秒歸零為 `00:00:00` 的問題，保留原始排程時間。
-後續：推送修正至 `feature/cloud-sync-unit-tests`，驗證全量 273 個單元測試是否全數綠燈。
+- 提交 commit `6667ea3` 並推送，觸發 GitHub Actions run `47128070644`（`https://github.com/sakanamax/financier/actions/runs/47128070644`）：**全專案 273 個單元測試（含 12 個雲端同步測試與 261 個歷史測試）100% 全數通過**，並順利產出上傳 `untiedDebug` APK（總耗時 4m30s，其中單元測試執行僅約 30 秒）。
+後續：待專案負責人確認結案後，依 `todo-spec.md` 從 `TODO.md` 移除雲端同步單元測試項目、補上來源文件結案說明，並快轉合併回 `master` 刪除分支。
+
+## 2026-12-03：雲端同步單元測試結案並快轉合併回 `master`
+
+環境：本地開發環境（macOS）與 GitHub Actions `ubuntu-latest` runner
+目的：將已完成驗證的 `feature/cloud-sync-unit-tests`（273 個單元測試全綠）依規範結案，快轉合併回個人主線 `master` 並清理已完成分支。
+操作：
+- 依 `specs/todo-spec.md` 從 `TODO.md` 移除已結案之「補齊雲端同步功能的 Unit Test」項目並更新日期為 `2026-12-03`。
+- 於來源文件 `docs/cloud-sync-testing.md` 補上結案狀態與驗證說明。
+- 執行 `scripts/qa/` 與 6 支 Stop Hooks 驗證通過後提交結案紀錄。
+- 執行 `git checkout master && git merge --ff-only feature/cloud-sync-unit-tests`，刪除本地與遠端 `feature/cloud-sync-unit-tests` 分支，並推送 `origin/master`。
+結果：
+- 個人主線 `master` 現已內建完整 273 個單元測試與自動打包 CI 守護，本地與遠端分支維持乾淨。
+問題：無
+處置：無
+後續：
+- 實機安裝驗證 `untied/debug/Financier.apk`（啟動、Google Drive 與 Dropbox 同步）。
+- 視需求從 `upstream/master` 切分支處理開源貢獻待辦（Issue #7、Issue #29，以及本次發現之上游 Kotlin 缺陷）。

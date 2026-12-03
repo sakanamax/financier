@@ -1,15 +1,9 @@
 # Financier — 待辦事項
 
 > 僅列未完成項目。結案時從此處刪除該行，並在對應文件標記 `[x]`。
-> 最後更新：2026-12-02
+> 最後更新：2026-12-03
 
 ---
-
-## 進行中
-
-- [ ] **補齊雲端同步功能的 Unit Test**：針對 `GoogleDriveClient.kt` 與 `Dropbox.java` 的修復，補寫能重現 0 byte 上傳及 PKCE 驗證的測試案例。→ [`docs/cloud-sync-testing.md`](./docs/cloud-sync-testing.md)
-  - [ ] 為 `GoogleDriveClient.kt` 補寫防空檔（0 byte）上傳與上傳失敗錯誤回傳的單元測試
-  - [ ] 為 `Dropbox.java` 補寫 `startOAuth2PKCE` 認證流程與 `APP_KEY` 非空驗證的單元測試（進行中）
 
 ## CI/CD 與自動化
 
