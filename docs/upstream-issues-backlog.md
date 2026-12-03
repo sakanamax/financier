@@ -21,8 +21,8 @@
 3. `getAppFolder()` 查詢條件 `mimeType = 'application/vnd.google-apps.folder'` 未加上 `and trashed = false`，若使用者曾將舊備份資料夾丟入垃圾桶，會誤將垃圾桶內的資料夾當作有效目標。
 
 ### 任務清單
-- [ ] 建立開發分支修正 `DriveExtensions` 資料夾查詢與重用邏輯，補齊單元測試並通過雲端 CI 驗證
-- [ ] 合併回個人 `master`，並從 `upstream/master` 切出純英文分支 `fix-issue-7` 提交 PR 回 upstream
+- [x] 建立開發分支修正 `DriveExtensions` 資料夾查詢與重用邏輯，補齊單元測試並通過雲端 CI 驗證（2026-12-03 於 `feature/fix-issue-7` 通過 GitHub Actions Run `47137720882`，全套 277 項單元測試 100% 通過）
+- [x] 合併回個人 `master`，並從 `upstream/master` 切出純英文分支 `fix-issue-7` 提交 PR 回 upstream（2026-12-03 已快轉合併回個人 `master`，並自 `upstream/master` 送出純英文 PR [#35](https://github.com/handydevcom/financier/pull/35) 結案）
 
 ---
 

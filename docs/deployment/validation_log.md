@@ -357,7 +357,25 @@
 問題：
 - Google API Client 在發送 `files().create(fileMetadata)` 的 JSON `POST` 請求時預設啟用 GZIP 壓縮（`GZipEncoding`），測試攔截器直接將未解壓縮的 `streamingContent` 位元組轉為 UTF-8 字串比對而失敗。
 處置：
-- 於 `DriveExtensionsTest` 的 `FolderHttpTransport` 偵測 `gzip` 編碼／標頭並透過 `GZIPInputStream` 解壓縮，再以 `GsonFactory` 反序列化為 `File` 物件斷言 `name` 與 `mimeType`，重新提交推送驗證。
+- 於 `DriveExtensionsTest` 的 `FolderHttpTransport` 偵測 `gzip` 編碼／標頭並透過 `GZIPInputStream` 解壓縮，再以 `GsonFactory` 反序列化為 `File` 物件斷言 `name` 與 `mimeType`。
+- 提交 commit `6706016` 並推送，觸發 GitHub Actions run `47137720882`（`https://github.com/sakanamax/financier/actions/runs/47137720882`）：歷時 2m37s **全專案 277 個單元測試（含新增 4 項 Issue #7 測試）100% 通過**，並成功完成 `Build Debug APK` 與 `Upload Debug APK Artifact`。
 後續：
 - 確認 GitHub Actions 277 個單元測試全數綠燈後，合併回個人 `master`。
 - 從 `upstream/master` 切出純英文乾淨分支 `fix-issue-7` 提交開源 PR 回 `handydevcom/financier`。
+
+## 2026-12-03：Issue #7 結案合併回個人 `master` 並向上游提交英文 PR #35
+
+環境：本地開發環境（macOS）與 GitHub 遠端（`origin` / `upstream`）
+目的：將通過 277 項單元測試驗證的 Issue #7 修復依雙軌策略分流，一方面送出純英文最小變更 PR 至上游 `handydevcom/financier`，另一方面合併回個人主線 `master` 並結案。
+操作：
+- 執行 `git fetch upstream master`，透過獨立 `git worktree` 自 `upstream/master`（`c96c6d1`）建立純淨分支 `fix-issue-7`。
+- 寫入純英文版 `DriveExtensions.kt` 與 `DriveExtensionsTest.kt`，以腳本確認 0 非 ASCII 字元且無混入個人 CI 或門禁設定，提交 commit `0eeeda2` 並推送至 `origin/fix-issue-7`。
+- 透過 `gh pr create` 向上游建立 Pull Request [#35](https://github.com/handydevcom/financier/pull/35)，並移除暫存 worktree。
+- 依 `specs/todo-spec.md` 從 `TODO.md` 移除已結案之 Issue #7、將下一站「補強 Issue #25 Dropbox 憑證序列化」移至 `## 進行中`，並於 `docs/upstream-issues-backlog.md` 標記 `[x]` 與補上結案說明。
+- 將 `feature/fix-issue-7` 快轉合併回個人 `master`、推送 `origin/master`，並清理已完成之 `feature/fix-issue-7` 本地與遠端分支。
+結果：
+- 上游開源貢獻 PR [#35](https://github.com/handydevcom/financier/pull/35) 已成功建立（狀態 `OPEN`，僅異動 2 個目標檔案）。
+- 個人 `master` 已整合 Issue #7 修復、單元測試與 QA 防護腳本，工作分支恢復乾淨（僅保留 `master` 與待上游審核之 `fix-issue-7`）。
+問題：無
+處置：無
+後續：推進第 2 站「補強 Issue #25 Dropbox 憑證序列化」（將 `Dropbox.java` 改為 `DbxCredential.Writer` / `Reader` JSON 存取）。
