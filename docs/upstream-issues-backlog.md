@@ -4,21 +4,41 @@
 
 ## 開發與分支原則
 
-依 [`financier.md`](../financier.md) 的雙軌開發策略，處理以下項目時必須：
-1. 先同步 `upstream/master` 最新乾淨節點，並從 `upstream/master` 切出獨立修復分支（避免混入個人 `master` 的中文註解、`.agents/` 門禁或個人 CI）。
-2. 在貢獻分支內維持全英文註解與英文 commit message，符合上游開源專案慣例。
-3. 修復完成並通過測試後，將最小變更送 PR 回 `handydevcom/financier`。
+依 [`financier.md`](../financier.md) 的雙軌開發策略，由於 `upstream/master` 尚未導入 GitHub Actions 與升版後的 Robolectric 4.11.1（直接在 `upstream/master` 執行測試會在 JDK 17 崩潰），處理以下項目時採兩階段驗證與回饋流程：
+1. **第一階段（個人分支完整測試驗證）**：先從個人 `master` 切出 `feature/*` 開發分支完成修復與單元測試，推上個人 GitHub Actions 確保全套單元測試（273+ 項）綠燈後合併回個人 `master`。
+2. **第二階段（上游純淨英文 PR）**：同步 `upstream/master` 最新乾淨節點並切出獨立修復分支（避免混入個人 `master` 的中文註解、`.agents/` 門禁或個人 CI），維持全英文註解與英文 commit message，將最小變更送 PR 回 `handydevcom/financier`。
 
 ---
 
 ## Issue #7：Google Drive 每次備份皆建立新資料夾
 
-### 背景
-使用者回報執行 Google Drive 雲端備份時，系統未正確重用既有備份資料夾，導致每次備份都在雲端硬碟產生重複的同名資料夾。
+### 背景與根因盤點
+使用者於 [handydevcom/financier#7](https://github.com/handydevcom/financier/issues/7) 回報執行 Google Drive 雲端備份時，系統未正確重用既有備份資料夾，導致每次備份都在雲端硬碟產生重複的同名資料夾。
+
+經程式碼檢視（`app/src/googleplay/java/com/handydev/financier/googledrive/DriveExtensions.kt`），確認共有三處缺陷：
+1. `fetchOrCreateAppFolder()` 第 45 行寫為 `for (folder in folderList)`，誤對繼承自 `GenericJson` (`AbstractMap`) 的 `FileList` 進行迭代而非 `folderList.files`，導致元素實際型別為 `Map.Entry`、`(folder as? File)` 永遠為 `null`，進而每次都判定資料夾不存在並呼叫 `files().create()`。
+2. 同函式第 63 行在命中既有資料夾時回傳 `folderList.getFirst().id`（即 `files[0].id`），若雲端存在多個資料夾且目標不在第 0 筆時會取錯資料夾 ID，應直接回傳實際比對命中的資料夾 `id`。
+3. `getAppFolder()` 查詢條件 `mimeType = 'application/vnd.google-apps.folder'` 未加上 `and trashed = false`，若使用者曾將舊備份資料夾丟入垃圾桶，會誤將垃圾桶內的資料夾當作有效目標。
 
 ### 任務清單
-- [ ] 從 `upstream/master` 切出 `fix-issue-7`，盤點 `GoogleDriveClient` 查詢目標資料夾條件並重現問題
-- [ ] 修正資料夾查詢與重用邏輯，補齊單元測試並提交英文 PR 回 upstream
+- [ ] 建立開發分支修正 `DriveExtensions` 資料夾查詢與重用邏輯，補齊單元測試並通過雲端 CI 驗證
+- [ ] 合併回個人 `master`，並從 `upstream/master` 切出純英文分支 `fix-issue-7` 提交 PR 回 upstream
+
+---
+
+## Issue #25 補強：Dropbox 憑證 `DbxCredential` JSON 序列化修正
+
+### 背景與根因盤點
+於 [handydevcom/financier#25](https://github.com/handydevcom/financier/issues/25#issuecomment-4647146594) 中，原回報者 `Fernando-Roberto` 因官方合併 PR #34 後未發布新版 Release，留言詢問是否能提供 `.apk` 安裝檔。
+
+在準備實機驗證與提供測試 APK 前，重新檢視 `app/src/main/java/com/handydev/financier/export/dropbox/Dropbox.java` 發現一項潛在風險：
+- 現有 `buildCredentialFromToken(String token)` 以 `token.length() < 50` 區分 PKCE Refresh Token 與舊版長效 Access Token。
+- 然而 Dropbox 官方規範指出 `refresh_token` 為不固定長度的不透明字串（實務上常為 64 字元以上）；一旦 `refresh_token` 長度 ≥ 50，將誤判進入舊版分支（將 `refresh_token` 誤填為 `accessToken` 且 `refreshToken` 為 `null`），導致呼叫 API 時拋出 `InvalidAccessTokenException`。
+- **正統修復方案**：改用 Dropbox SDK 內建之 `DbxCredential.Writer.writeToString(credential)` 將完整憑證（含 `access_token`、`expires_at`、`refresh_token`、`app_key`）序列化為 JSON 字串存入 `SharedPreferences`；讀取時若為 JSON（以 `{` 開頭並由 `DbxCredential.Reader.readFully()` 解析）則完整還原支援自動換票之 `DbxCredential`，僅在非 JSON 字串時才 fallback 為舊版長效 Access Token，徹底消除長度猜測。
+
+### 任務清單
+- [ ] 改用 `DbxCredential.Writer` / `Reader` 儲存與還原憑證（保留舊版長效 Token 相容），更新單元測試與 QA 腳本並通過 CI
+- [ ] 合併回個人 `master`，並從 `upstream/master` 切出純英文分支 `fix-dropbox-credential` 提交 PR 回 upstream
 
 ---
 
@@ -28,5 +48,5 @@
 部分畫面在特定主題／背景底色下，文字與背景對比度不足，影響日常記帳閱讀體驗。
 
 ### 任務清單
-- [ ] 從 `upstream/master` 切出 `fix-issue-29`，盤點回報畫面對應的 layout 與 color 資源設定
-- [ ] 調整文字與背景顏色對比度、截圖驗證顯示效果，並提交英文 PR 回 upstream
+- [ ] 從 `upstream/master` 切出 `fix-issue-29`，盤點問題畫面對應的 layout 與 color 資源設定
+- [ ] 調整文字顏色對比度、驗證顯示效果並提交英文 PR 回 upstream

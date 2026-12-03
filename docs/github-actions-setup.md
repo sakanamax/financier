@@ -51,9 +51,10 @@ Firebase Test Lab 是進階驗證選項，適合在 GitHub Actions 成功產出 
 - [x] 執行 `assembleUntiedDebug` 指令進行打包
 - [x] 使用 `upload-artifact` 將 APK 產出物上傳到 GitHub 提供下載
 - [x] 將變更推送至 GitHub，並在 Actions 頁面驗證編譯成功、產出 APK 檔
-- [ ] 安裝並實機驗證 `untied/debug/Financier.apk`，確認 App 啟動、Google Drive 同步與 Dropbox 同步
-- [ ] 驗證 APK 後，評估是否建立個人 fork 的 unofficial GitHub Release
-- [ ] 評估串接 Firebase Test Lab Robo Test 作為雲端 smoke test
+- [ ] 先手動匯出舊版備份檔後，於實機安裝測試 APK 驗證 App 啟動與 Dropbox 授權備份／還原流程
+- [ ] 評估配置個人固定簽章 Keystore（備份至 KeePassXC 與 GitHub Secrets）以支援後續升級免卸載與個人 GCP Google Drive OAuth
+- [ ] 評估將驗證過的 APK 發布至個人 fork 的 GitHub Release（附非官方聲明、備份警告與 Google Drive 限制說明）並回覆 Issue #25
+- [ ] （進階）評估串接 Firebase Test Lab，自動執行 Robo 測試以驗證 APK 穩定性
 
 ## 實作細節紀錄
 - 2026-06-08：確認本任務不是單純 Android CI 練習，而是為了支援 cloud sync 修復的實機驗證與 unofficial test build 發布流程。
@@ -66,6 +67,7 @@ Firebase Test Lab 是進階驗證選項，適合在 GitHub Actions 成功產出 
 - 2026-06-08：run `27146328437` 成功完成 `Build Debug APK` 與 `Upload Debug APK Artifact`，並確認 artifact `financier-debug-apks` 可下載。本地解壓後 APK 路徑為 `untied/debug/Financier.apk`。
 - 2026-06-08：下一個未完成驗證是安裝 `untied/debug/Financier.apk` 到實機，先確認 App 可啟動，再測 Google Drive / Dropbox 同步；安裝前必須先備份 Financier 資料。
 - 2026-06-08：確認 Firebase Test Lab 暫列進階待辦。短期不直接串接，避免把 OAuth/cloud sync 實測誤判為 Robo Test 能完全覆蓋；若導入，先以可安裝、可啟動、不 crash 的 smoke test 為目標。
+- 2026-12-03：盤點 OAuth 與 APK 簽章機制差異：Dropbox OAuth2 PKCE 不綁定 APK 簽章 SHA-1，自編譯 APK 可直接使用（但須先完成 `Dropbox.java` 之 `DbxCredential` JSON 序列化補強）；Google Drive Android OAuth 則強制綁定 `com.handydev.financier` 與簽章 SHA-1，需配置個人固定 Keystore（備份於 KeePassXC 與 GitHub Secrets）並在個人 GCP 專案註冊 OAuth Client ID 方可自用；若要對 Issue #25（`#issuecomment-4647146594`）提供非官方 APK，亦建議使用固定簽章避免測試者日後更新需反覆卸載。
 
 ## 結案狀態
 - 狀態：部分完成；Actions artifact 已可產出，尚待實機驗證與 Release 決策
