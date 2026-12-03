@@ -432,8 +432,23 @@
 - 依 `specs/keepass-spec.md` 將實際建立之 `Keys/Signing.keystore` 與 `Keys/financier.properties` 移入 `README.md` 與 `docs/deployment/runbook.md` 的「🔐 需要備份的檔案（不進 git）」主表格。
 結果：
 - 本機金鑰檔與 GitHub Secrets 皆已就緒，全套 QA 腳本與 6 支 Antigravity Stop Hooks 驗證通過。
-問題：需透過 GitHub Actions 實際執行 `./gradlew assembleUntiedRelease` 與 `keytool -printcert` 驗證 OpenSSL 4.1.0 產出之 PKCS#12 金鑰庫與 JDK 17 / Android `apksigner` 100% 相容。
-處置：待使用者確認後提交並推送 `feature/setup-signing-keystore` 觸發雲端簽章打包驗證。
+- 推送 commit `e290272` 觸發 GitHub Actions run `47144895193`（`https://github.com/sakanamax/financier/actions/runs/47144895193`）：歷時 3m23s 全套 278 個單元測試通過、成功建置 `untiedDebug` 與固定簽章版 `untiedRelease` APK，並透過 `keytool -printcert -jarfile app/build/outputs/apk/untied/release/Financier.apk` 驗證內嵌簽章憑證為 `CN=Max Huang (Personal Fork)` 且 `SHA1` / `SHA256` 與本機完全一致。
+問題：無
+處置：無
 後續：
 - 提醒使用者將本機 `Keys/Signing.keystore`（附件）與 `Keys/financier.properties`（備註欄 + 自訂保護欄位）備份至 KeePassXC。
 - 待雲端 CI 產出 `untied/release/Financier.apk` 後合併回 `master`，供使用者下載至獨立測試機實測。
+
+## 2026-12-04：固定簽章打包工作流快轉合併回 `master` 並登記下次提醒事項
+
+環境：本地開發環境（macOS）與 GitHub 遠端（`origin`）
+目的：將通過驗證之 `feature/setup-signing-keystore` 快轉合併回個人主線 `master`、清理臨時分支，並將 KeePassXC 手動備份與獨立測試機安裝驗證列為 `TODO.md` 置頂提醒項目。
+操作：
+- 於 `TODO.md` 與 `docs/github-actions-setup.md` 將「備份 `Keys/Signing.keystore` 與 `Keys/financier.properties` 至 KeePassXC」及「下載 `untied/release/Financier.apk` 至獨立測試機驗證」明確列為置頂待辦子項，確保下次開啟對話即自動提醒。
+- 執行 6 支 Antigravity Stop Hooks 驗證通過後提交紀錄。
+- 執行 `git checkout master && git merge --ff-only feature/setup-signing-keystore`，推送至 `origin/master`，並刪除遠端與本地之 `feature/setup-signing-keystore` 分支。
+結果：
+- 個人 `master` 已具備自動產出固定簽章版 `untied/release/Financier.apk` 之完整能力，分支狀態乾淨。
+問題：無
+處置：無
+後續：下次對話優先提醒完成本機 KeePassXC 備份，並下載 `untied/release/Financier.apk` 至獨立測試機實測啟動與 Dropbox 備份還原。
