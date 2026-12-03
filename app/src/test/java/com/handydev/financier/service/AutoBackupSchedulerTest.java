@@ -2,6 +2,8 @@ package com.handydev.financier.service;
 
 import java.util.Date;
 
+import org.junit.Test;
+
 import com.handydev.financier.test.DateTime;
 
 import static com.handydev.financier.test.DateTime.date;
@@ -9,6 +11,7 @@ import static org.junit.Assert.*;
 
 public class AutoBackupSchedulerTest {
 
+    @Test
     public void test_should_schedule_auto_backup_at_specified_time() {
         assertEquals(date(2011, 12, 16).at(6, 0, 0, 0).asDate(), scheduleAt(date(2011, 12, 16).at(0, 0, 0, 0)));
         assertEquals(date(2011, 12, 17).at(6, 0, 0, 0).asDate(), scheduleAt(date(2011, 12, 16).at(8, 0, 0, 0)));

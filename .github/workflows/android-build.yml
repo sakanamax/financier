@@ -36,13 +36,13 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      # ── 3. 執行雲端同步單元測試與 untiedDebug 編譯打包 ──
-      # 原因：先驗證 GoogleDriveClient 與 Dropbox 單元測試通過，再產出供自用與 Issue 測試的 untiedDebug APK
+      # ── 3. 執行全專案單元測試與 untiedDebug 編譯打包 ──
+      # 原因：透過 Robolectric 4.11.1 (SDK 34) 執行雲端同步與全部歷史單元測試，再產出測試 APK
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Run Cloud Sync Unit Tests
-        run: ./gradlew testUntiedDebugUnitTest --tests "com.handydev.main.googledrive.GoogleDriveClientTest" --tests "com.handydev.financier.export.dropbox.DropboxTest"
+      - name: Run All Unit Tests
+        run: ./gradlew testUntiedDebugUnitTest
 
       - name: Build Debug APK
         run: ./gradlew assembleUntiedDebug

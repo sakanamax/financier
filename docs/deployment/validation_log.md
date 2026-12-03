@@ -290,4 +290,21 @@
 處置：
 - 於 `CategoryEntity.kt` 的 `addChild` 補上 `@JvmOverloads`。
 - 將 `LegacyDatabaseRestoreTest.java` 的 `org.hamcrest.Matchers.is` 改為 JUnit 4 內建 `hamcrest-core` 提供的 `org.hamcrest.CoreMatchers.is`。
-後續：提交舊測試編譯相容性修正並重新推送，觀察下一次 GitHub Actions 單元測試執行結果。
+- 提交 commit `6d76823` 並重新推送，觸發 GitHub Actions run `46917639400`（`https://github.com/sakanamax/financier/actions/runs/46917639400`），`:app:testUntiedDebugUnitTest`（`GoogleDriveClientTest` 5 案例 + `DropboxTest` 7 案例）與 `:app:assembleUntiedDebug` 全數通過（歷時 3m3s）。
+後續：待確認是否進一步升級 Robolectric 執行全專案歷史測試，或結案合併回 `master`。
+
+## 2026-12-03：升級 Robolectric 4.11.1 並喚醒全專案歷史單元測試
+
+環境：本地開發環境（macOS）與 GitHub Actions `ubuntu-latest` runner
+目的：升級 Robolectric 以支援 SDK 34 與 JDK 17，修復歷史 JUnit 3/4 轉型遺留缺陷，於 CI 執行全量 `./gradlew testUntiedDebugUnitTest`。
+操作：
+- 於 `app/build.gradle` 將 `org.robolectric:robolectric` 從 `4.6.1` 升級至 `4.11.1`，並設定單元測試 `maxHeapSize = "2g"`。
+- 新增 `app/src/test/resources/robolectric.properties`（指定 `application=android.app.Application` 與 `sdk=34`），避開 `FinancierApp` 在空 `ACRA_URI` 下初始化崩潰問題。
+- 於 `AbstractDbTest.java` 新增 `final @Before initDbTest()` 與 `final @After cleanupDbTest()`，解決 28 個子類別覆寫 `setUp()` 未標註 `@Before` 遭 JUnit 4 遮蔽而不執行初始化的問題。
+- 為 5 支遺漏 `@Test` 標註的舊測試（`AutoBackupSchedulerTest`、`RecurrenceComparatorTest`、`TransactionTitleUtilsTest`、`RecurrenceTest`、`RecurrencePerformanceTest`）補上 `@Test`。
+- 將 `.github/workflows/android-build.yml` 測試指令擴大為全量 `./gradlew testUntiedDebugUnitTest`。
+結果：
+- 本機 QA 腳本與 6 支 Stop Hooks 全數通過，待推送分支驗收雲端全量測試執行結果。
+問題：無
+處置：無
+後續：觀察 GitHub Actions 全量單元測試結果。

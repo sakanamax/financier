@@ -31,7 +31,14 @@ public abstract class AbstractDbTest {
     protected DatabaseAdapter db;
     protected Context context;
 
+    // ── JUnit 4 繼承初始化防遮蔽接縫 ──
+    // 目的：透過 final @Before / @After 入口多型呼叫子類別覆寫的 setUp() / tearDown()。
+    // 原因：28 個歷史子類別覆寫 setUp() 時未重複加上 @Before，依 JUnit 4 規則會遮蔽父類別 @Before 導致初始化完全不執行。
     @Before
+    public final void initDbTest() throws Exception {
+        setUp();
+    }
+
     public void setUp() throws Exception {
 
         Application application = ApplicationProvider.getApplicationContext();
@@ -45,8 +52,14 @@ public abstract class AbstractDbTest {
     }
 
     @After
+    public final void cleanupDbTest() {
+        tearDown();
+    }
+
     public void tearDown() {
-        dbHelper.close();
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
     }
 
     protected Context getContext() {

@@ -4,6 +4,8 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 
+import org.junit.Test;
+
 import com.handydev.financier.model.TransactionInfo;
 
 import static org.junit.Assert.*;
@@ -21,6 +23,7 @@ public class RecurrenceComparatorTest {
      * 2010-10-08
      * NULL
      */
+    @Test
     public void testShouldCheckCorrectOrderOfSortedSchedules() {
         // given
         long today = date(2010, 11, 23).getTime();

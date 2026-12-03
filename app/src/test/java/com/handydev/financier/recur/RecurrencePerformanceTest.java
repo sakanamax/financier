@@ -5,12 +5,15 @@ import android.util.Log;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.Test;
+
 import com.handydev.financier.test.DateTime;
 
 import static com.handydev.financier.test.DateTime.date;
 
 public class RecurrencePerformanceTest {
 
+    @Test
     public void test_should_generate_scheduled_times_for_specific_period() throws Exception {
         String dailyPattern = "2011-08-02T21:40:00~DAILY:interval@1#~INDEFINETELY:null";
         generateDates(dailyPattern, date(2011, 8, 1));
