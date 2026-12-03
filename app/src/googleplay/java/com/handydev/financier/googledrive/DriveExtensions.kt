@@ -38,30 +38,25 @@ suspend fun <T> DriveRequest<T>.executeWithCoroutines(): T {
  * @return the fetched folderId if existed or the newly created folderId
  */
 fun Drive.fetchOrCreateAppFolder(folderName: String): String {
-    val folderList = getAppFolder()
-
-    var folderExists = false
-    if(folderList.files.isNotEmpty()) {
-        for(folder in folderList) {
-            if((folder as? File)?.name == folderName) {
-                folderExists = true
-                break
-            }
-        }
+    // ── 1. 查詢並重用同名備份資料夾（修復 Issue #7） ──
+    // 目的：若雲端硬碟已存在同名且未進垃圾桶的備份資料夾，直接回傳該筆資料夾 ID，避免每次備份重複建立同名資料夾。
+    // 原因：舊版誤寫 `for (folder in folderList)` 迭代 GenericJson Map 而非 `folderList.files`，且命中時誤取 `files[0].id`，導致永遠判定不存在或取錯 ID。
+    val existingFolderId = getAppFolder().files
+            ?.firstOrNull { it.name == folderName }
+            ?.id
+    if (!existingFolderId.isNullOrEmpty()) {
+        return existingFolderId
     }
 
-    return if (!folderExists) {
-        val fileMetadata = File().apply {
-            name = folderName
-            mimeType = DriveContentType.DRIVE_FOLDER.mimeType
-        }
-        files().create(fileMetadata)
-                .setFields("id")
-                .execute()
-                .id
-    } else {
-        folderList.getFirst().id
+    // ── 2. 無既有同名資料夾時建立新資料夾 ──
+    val fileMetadata = File().apply {
+        name = folderName
+        mimeType = DriveContentType.DRIVE_FOLDER.mimeType
     }
+    return files().create(fileMetadata)
+            .setFields("id")
+            .execute()
+            .id
 }
 
 /**
@@ -137,9 +132,12 @@ fun Drive.getAllFiles(): FileList {
  * only be 1 unless you need nested folders.
  */
 fun Drive.getAppFolder(): FileList {
+    // ── 排除垃圾桶內之舊資料夾 ──
+    // 目的：僅查詢未移至垃圾桶（trashed = false）的雲端資料夾。
+    // 原因：Drive API v3 預設會一併回傳垃圾桶項目；若使用者刪除先前重複產生的資料夾但未清空垃圾桶，未加過濾會將新備份誤傳入垃圾桶。
     return files().list()
             .setSpaces("drive")
-            .setQ("mimeType = '${DriveContentType.DRIVE_FOLDER.mimeType}'")//Special Drive folder mimeType
+            .setQ("mimeType = '${DriveContentType.DRIVE_FOLDER.mimeType}' and trashed = false")
             .execute()
 }
 

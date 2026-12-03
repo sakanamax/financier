@@ -339,3 +339,22 @@
 後續：
 - 實機安裝驗證 `untied/debug/Financier.apk`（啟動、Google Drive 與 Dropbox 同步）。
 - 視需求從 `upstream/master` 切分支處理開源貢獻待辦（Issue #7、Issue #29，以及本次發現之上游 Kotlin 缺陷）。
+
+## 2026-12-03：修復 Issue #7 Google Drive 重複建立備份資料夾並補齊測試
+
+環境：本地開發環境（macOS，分支 `feature/fix-issue-7`）與 GitHub Actions `ubuntu-latest` 待驗證
+目的：修復上游 Issue #7（每次執行 Google Drive 備份皆重複建立同名新資料夾），並補齊單元測試與靜態 QA 腳本防止回歸。
+操作：
+- 從 `master` 建立開發分支 `feature/fix-issue-7`。
+- 修改 `app/src/googleplay/java/com/handydev/financier/googledrive/DriveExtensions.kt`：將 `fetchOrCreateAppFolder()` 原本誤對 `FileList`（`GenericJson` Map）迴圈與誤取 `folderList.getFirst().id` 的寫法，改為 `getAppFolder().files?.firstOrNull { it.name == folderName }?.id`；並於 `getAppFolder()` 查詢條件補上 `and trashed = false`。
+- 新增 `app/src/testGoogleplay/java/com/handydev/main/googledrive/DriveExtensionsTest.kt`（4 個 AAA 測試案例：命中非首筆同名資料夾重用與垃圾桶過濾驗證、無同名資料夾時建立、空 JSON 無 `files` 陣列防 NPE 邊界、網路 `IOException` 傳遞）。
+- 新增 `scripts/qa/qa_google_drive_folder_reuse.sh` 並同步更新 `docs/deployment/runbook.md`。
+- 執行全套 `scripts/qa/*.sh` 與 `.agents/scripts/` 6 支自動化門禁腳本驗證。
+結果：
+- 本機 `qa_dropbox_auth.sh`、`qa_github_actions_apk_workflow.sh` 與 `qa_google_drive_folder_reuse.sh` 皆以 exit code 0 通過。
+- 6 支 Antigravity Stop Hooks（中文註解、開發規範、KeePass 備份、QA 執行、單元測試、TODO 格式）全數通過。
+問題：本機採無 Android SDK 之雲端化開發策略，Kotlin 編譯與全套 277 個 JUnit 單元測試需推送至 GitHub Actions 執行驗證。
+處置：完成本地 QA 與門禁檢查後，待使用者確認 commit 與 push 至 `origin/feature/fix-issue-7` 觸發 CI 驗證。
+後續：
+- 確認 GitHub Actions 277 個單元測試全數綠燈後，合併回個人 `master`。
+- 從 `upstream/master` 切出純英文乾淨分支 `fix-issue-7` 提交開源 PR 回 `handydevcom/financier`。

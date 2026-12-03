@@ -45,15 +45,18 @@ gh run list --branch master --limit 5
 - 可以看到最新 run 的狀態。
 - 成功時狀態應為 `completed` 且 conclusion 為 `success`。
 
-檢查 workflow 設定是否符合 APK artifact 契約：
+檢查 workflow 設定與雲端同步靜態防護契約是否符合預期：
 
 ```bash
 scripts/qa/qa_github_actions_apk_workflow.sh
+scripts/qa/qa_dropbox_auth.sh
+scripts/qa/qa_google_drive_folder_reuse.sh
 ```
 
 預期結果：
-- QA 通過，確認 workflow 仍在 `feature/**` push 時觸發。
-- QA 通過，確認 workflow 使用 JDK 17、執行 `assembleUntiedDebug`，並上傳 artifact `financier-debug-apks`。
+- QA 通過，確認 workflow 仍在 `master` 與 `feature/**` push 時觸發，使用 JDK 17、執行 `testUntiedDebugUnitTest` 與 `assembleUntiedDebug`，並上傳 artifact `financier-debug-apks`。
+- QA 通過，確認 Dropbox 採用 `startOAuth2PKCE` 且 `APP_KEY` 未留白。
+- QA 通過，確認 Google Drive 資料夾查詢正確讀取 `getAppFolder().files` 並排除 `trashed = false` 垃圾桶資料夾。
 
 下載 Actions artifact：
 
