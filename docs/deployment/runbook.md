@@ -55,7 +55,7 @@ scripts/qa/qa_google_drive_folder_reuse.sh
 
 預期結果：
 - QA 通過，確認 workflow 仍在 `master` 與 `feature/**` push 時觸發，使用 JDK 17、執行 `testUntiedDebugUnitTest` 與 `assembleUntiedDebug`，並上傳 artifact `financier-debug-apks`。
-- QA 通過，確認 Dropbox 採用 `startOAuth2PKCE` 且 `APP_KEY` 未留白。
+- QA 通過，確認 Dropbox 採用 `startOAuth2PKCE`、`APP_KEY` 未留白，且使用 `DbxCredential.Writer` / `Reader` JSON 序列化憑證（無長度猜測邏輯）。
 - QA 通過，確認 Google Drive 資料夾查詢正確讀取 `getAppFolder().files` 並排除 `trashed = false` 垃圾桶資料夾。
 
 下載 Actions artifact：

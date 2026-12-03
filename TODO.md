@@ -8,7 +8,7 @@
 ## 進行中
 
 - [ ] **補強 Issue #25 Dropbox 憑證序列化**：將 Dropbox 憑證存取改為官方 `DbxCredential` JSON 序列化，消除長度閾值誤判風險。→ [`docs/upstream-issues-backlog.md`](./docs/upstream-issues-backlog.md)
-  - [ ] 改用 `DbxCredential.Writer` / `Reader` 儲存與還原憑證（保留舊版長效 Token 相容），更新單元測試與 QA 腳本並通過 CI
+  - [ ] 改用 `DbxCredential.Writer` / `Reader` 儲存與還原憑證（保留舊版長效 Token 相容），更新單元測試與 QA 腳本並通過 CI（進行中）
   - [ ] 合併回個人 `master`，並從 `upstream/master` 切出純英文分支 `fix-dropbox-credential` 提交 PR 回 upstream
 
 ## 開源貢獻

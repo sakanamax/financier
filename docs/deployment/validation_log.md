@@ -379,3 +379,22 @@
 問題：無
 處置：無
 後續：推進第 2 站「補強 Issue #25 Dropbox 憑證序列化」（將 `Dropbox.java` 改為 `DbxCredential.Writer` / `Reader` JSON 存取）。
+
+## 2026-12-03：補強 Issue #25 Dropbox 憑證 `DbxCredential` JSON 序列化與單元測試
+
+環境：本地開發環境（macOS，分支 `feature/fix-dropbox-credential`）與 GitHub Actions `ubuntu-latest` 待驗證
+目的：消除 `Dropbox.java` 依賴 `token.length() < 50` 猜測 Refresh Token 類型的潛在誤判風險，改用官方 `DbxCredential.Writer` / `Reader` 存取完整 JSON 憑證並保留舊版純文字長效 Token 相容。
+操作：
+- 從 `master` 建立開發分支 `feature/fix-dropbox-credential`，並更新 `TODO.md` 標註進行中子項。
+- 修改 `app/src/main/java/com/handydev/financier/export/dropbox/Dropbox.java`：於 `completeAuth()` 對含 `refreshToken` 之憑證改用 `DbxCredential.Writer.writeToString(credential)` 持久化；於 `buildCredentialFromToken()` 對 JSON 字串改用 `DbxCredential.Reader.readFully()` 完整還原（損毀 JSON 安全回傳 `null` 轉為 `dropbox_auth_error`），非 JSON 字串則以 `new DbxCredential(trimmed)` 相容舊版長效 Token。
+- 更新 `app/src/test/java/com/handydev/financier/export/dropbox/DropboxTest.java`（8 個 AAA 測試案例，新增 >50 字元長 `refreshToken` 之 JSON 往返驗證、舊版純文字無過期時間驗證，以及空白／損毀 JSON 防護驗證）。
+- 升級 `scripts/qa/qa_dropbox_auth.sh` 驗證 `Writer` / `Reader` 使用並禁止 `length() < 50` 寫法回歸，同步更新 `docs/deployment/runbook.md`。
+- 執行全套 `scripts/qa/*.sh` 與 `.agents/scripts/` 6 支自動化門禁腳本。
+結果：
+- 本機 `qa_dropbox_auth.sh`、`qa_github_actions_apk_workflow.sh` 與 `qa_google_drive_folder_reuse.sh` 全數以 exit code 0 通過。
+- 6 支 Antigravity Stop Hooks 全數通過。
+問題：本機無 Android SDK，Java 編譯與全套 278 項單元測試需推送至 GitHub Actions 驗證。
+處置：待使用者確認後提交並推送 `feature/fix-dropbox-credential` 觸發雲端 CI。
+後續：
+- 確認 GitHub Actions 278 個單元測試綠燈後合併回個人 `master`。
+- 從 `upstream/master` 切出純英文分支 `fix-dropbox-credential` 提交開源補強 PR 回 `handydevcom/financier`。

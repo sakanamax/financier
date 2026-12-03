@@ -15,6 +15,7 @@ import com.dropbox.core.DbxException;
 import com.dropbox.core.DbxRequestConfig;
 import com.dropbox.core.android.Auth;
 import com.dropbox.core.http.OkHttp3Requestor;
+import com.dropbox.core.json.JsonReadException;
 import com.dropbox.core.oauth.DbxCredential;
 import com.dropbox.core.util.IOUtil;
 import com.dropbox.core.v2.DbxClientV2;
@@ -123,9 +124,12 @@ public class Dropbox {
             DbxCredential credential = credentialSupplier.get();
             if (startedAuth && credential != null) {
                 try {
-                    String refreshToken = credential.getRefreshToken();
-                    if (refreshToken != null) {
-                        tokenStore.saveToken(refreshToken);
+                    // ── 序列化完整 PKCE 憑證（含 refresh_token 與過期時間） ──
+                    // 目的：使用官方 DbxCredential.Writer 將完整憑證序列化為 JSON 存入偏好設定。
+                    // 原因：避免單存字串再依字元長度猜測 Token 類型；若舊流程未回傳 refreshToken 則保留純文字 accessToken 相容。
+                    // 注意：嚴禁於 Log 印出序列化後的憑證或 Token 內容。
+                    if (credential.getRefreshToken() != null) {
+                        tokenStore.saveToken(DbxCredential.Writer.writeToString(credential));
                     } else {
                         tokenStore.saveToken(credential.getAccessToken());
                     }
@@ -150,26 +154,40 @@ public class Dropbox {
         }
     }
 
-    // ── 判斷 Token 類型並建立憑證 ──
-    // 目的：根據儲存的 Token 長度，自動判斷是舊版的 Access Token 還是新版 PKCE 的 Refresh Token。
-    // 原因：Dropbox SDK 升級後支援 PKCE，但為了相容舊用戶已儲存的長效 Token，在此利用長度做 fallback 判斷。
-    // 注意：此區段涉及使用者 Dropbox 的敏感授權憑證，嚴禁在此處印出 Token 的內容！
+    // ── 解析憑證 JSON 與相容舊版長效 Token ──
+    // 目的：若儲存字串為 DbxCredential.Writer 產出之 JSON，使用官方 Reader 完整還原支援自動換票之憑證；否則視為舊版長效 Access Token。
+    // 原因：Dropbox refresh_token 為不固定長度之不透明字串（常見 64 字元以上），舊版以 `length() < 50` 判斷會將長 refresh_token 誤判為無效 access_token。
+    // 注意：解析失敗時僅記錄錯誤類型並回傳 null 觸發重新授權，嚴禁將敏感字串內容輸出至 Log！
     static DbxCredential buildCredentialFromToken(String token) {
-        if (token.length() < 50) {
-            return new DbxCredential("dummy_token", -1L, token, APP_KEY);
-        } else {
-            return new DbxCredential(token, -1L, null, APP_KEY);
+        if (token == null) {
+            return null;
         }
+        String trimmed = token.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.startsWith("{")) {
+            try {
+                return DbxCredential.Reader.readFully(trimmed);
+            } catch (JsonReadException e) {
+                Log.e("Financier", "Unable to parse stored Dropbox credential JSON");
+                return null;
+            }
+        }
+        return new DbxCredential(trimmed);
     }
 
     private boolean authSession() {
         String token = tokenStore.getToken();
         if (token != null) {
             if (dropboxClient == null) {
+                DbxCredential credential = buildCredentialFromToken(token);
+                if (credential == null) {
+                    return false;
+                }
                 DbxRequestConfig requestConfig = DbxRequestConfig.newBuilder("Financier")
                         .withHttpRequestor(new OkHttp3Requestor(OkHttp3Requestor.defaultOkHttpClient()))
                         .build();
-                DbxCredential credential = buildCredentialFromToken(token);
                 dropboxClient = new DbxClientV2(requestConfig, credential);
             }
             return true;
