@@ -20,6 +20,7 @@ public class TransferBuilder {
 
     private TransferBuilder(DatabaseAdapter db) {
         this.db = db;
+        this.t.dateTime = TransactionBuilder.nextDefaultDateTime();
     }
 
     public TransferBuilder fromAccount(Account a) {

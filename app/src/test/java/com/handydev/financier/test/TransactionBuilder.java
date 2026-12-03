@@ -24,6 +24,17 @@ import com.handydev.financier.model.TransactionStatus;
  */
 public class TransactionBuilder {
 
+    private static long lastAutoDateTime = 0L;
+
+    static synchronized long nextDefaultDateTime() {
+        long now = System.currentTimeMillis();
+        if (now <= lastAutoDateTime) {
+            now = lastAutoDateTime + 1L;
+        }
+        lastAutoDateTime = now;
+        return now;
+    }
+
     private final DatabaseAdapter db;
     private final Transaction t = new Transaction();
     private List<TransactionAttribute> attributes;
@@ -34,6 +45,7 @@ public class TransactionBuilder {
 
     private TransactionBuilder(DatabaseAdapter db) {
         this.db = db;
+        this.t.dateTime = nextDefaultDateTime();
         this.t.splits = new LinkedList<Transaction>();
     }
 

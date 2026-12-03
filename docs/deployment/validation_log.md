@@ -332,8 +332,10 @@
 - 執行 `git checkout master && git merge --ff-only feature/cloud-sync-unit-tests`，刪除本地與遠端 `feature/cloud-sync-unit-tests` 分支，並推送 `origin/master`。
 結果：
 - 個人主線 `master` 現已內建完整 273 個單元測試與自動打包 CI 守護，本地與遠端分支維持乾淨。
-問題：無
-處置：無
+問題：
+- 合併推送 `master` 後，run `47129511927` 偶發失敗 1 例（`RunningBalanceTest.should_update_running_balance_for_two_accounts_when_updating_transfer_split:198`）：因 `TransactionBuilder` 未顯式設定時間時預設取 `System.currentTimeMillis()`，在高速雲端 runner 上 `t3` 與 `t5` 偶爾落入同一毫秒，導致更新 `t3` 重插 split 子交易的新 `_id` 大於 `t5._id` 而改變同毫秒排序。
+處置：
+- 於測試輔助類別 `TransactionBuilder` 為未指定時間的預設 `dateTime` 加上單調遞增毫秒保護（顯式呼叫 `.dateTime(...)` 的同毫秒測試不受影響），消除高速 CPU 下的時間競爭 Flaky Test。
 後續：
 - 實機安裝驗證 `untied/debug/Financier.apk`（啟動、Google Drive 與 Dropbox 同步）。
 - 視需求從 `upstream/master` 切分支處理開源貢獻待辦（Issue #7、Issue #29，以及本次發現之上游 Kotlin 缺陷）。
