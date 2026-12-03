@@ -353,8 +353,11 @@
 結果：
 - 本機 `qa_dropbox_auth.sh`、`qa_github_actions_apk_workflow.sh` 與 `qa_google_drive_folder_reuse.sh` 皆以 exit code 0 通過。
 - 6 支 Antigravity Stop Hooks（中文註解、開發規範、KeePass 備份、QA 執行、單元測試、TODO 格式）全數通過。
-問題：本機採無 Android SDK 之雲端化開發策略，Kotlin 編譯與全套 277 個 JUnit 單元測試需推送至 GitHub Actions 執行驗證。
-處置：完成本地 QA 與門禁檢查後，待使用者確認 commit 與 push 至 `origin/feature/fix-issue-7` 觸發 CI 驗證。
+- 首次推送觸發 GitHub Actions run `47137051965`：全專案 **277 個單元測試中有 276 個通過**（包含資料夾重用與垃圾桶過濾測試），僅 `DriveExtensionsTest` 第 80 行驗證 `POST` 建立資料夾請求 body 時失敗 1 例。
+問題：
+- Google API Client 在發送 `files().create(fileMetadata)` 的 JSON `POST` 請求時預設啟用 GZIP 壓縮（`GZipEncoding`），測試攔截器直接將未解壓縮的 `streamingContent` 位元組轉為 UTF-8 字串比對而失敗。
+處置：
+- 於 `DriveExtensionsTest` 的 `FolderHttpTransport` 偵測 `gzip` 編碼／標頭並透過 `GZIPInputStream` 解壓縮，再以 `GsonFactory` 反序列化為 `File` 物件斷言 `name` 與 `mimeType`，重新提交推送驗證。
 後續：
 - 確認 GitHub Actions 277 個單元測試全數綠燈後，合併回個人 `master`。
 - 從 `upstream/master` 切出純英文乾淨分支 `fix-issue-7` 提交開源 PR 回 `handydevcom/financier`。

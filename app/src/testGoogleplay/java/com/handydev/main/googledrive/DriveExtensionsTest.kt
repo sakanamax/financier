@@ -5,6 +5,7 @@ import com.google.api.client.http.LowLevelHttpRequest
 import com.google.api.client.http.LowLevelHttpResponse
 import com.google.api.client.json.gson.GsonFactory
 import com.google.api.services.drive.Drive
+import com.google.api.services.drive.model.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,6 +16,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.URLDecoder
+import java.util.zip.GZIPInputStream
 
 // ==============================================================================
 // DriveExtensions 資料夾查詢與重用單元測試（Issue #7 回歸防護）
@@ -77,8 +79,9 @@ class DriveExtensionsTest {
         assertEquals("GET", transport.recordedRequests[0].method)
         assertEquals("POST", transport.recordedRequests[1].method)
         val createBody = String(transport.recordedRequests[1].bodyBytes, Charsets.UTF_8)
-        assertTrue("建立請求應帶入目標資料夾名稱", createBody.contains("\"name\":\"financial_docs\""))
-        assertTrue("建立請求應指定 Drive folder mimeType", createBody.contains("application/vnd.google-apps.folder"))
+        val createdMetadata = GsonFactory.getDefaultInstance().fromString(createBody, File::class.java)
+        assertEquals("建立請求應帶入目標資料夾名稱", "financial_docs", createdMetadata.name)
+        assertEquals("建立請求應指定 Drive folder mimeType", "application/vnd.google-apps.folder", createdMetadata.mimeType)
     }
 
     @Test
@@ -143,7 +146,15 @@ class DriveExtensionsTest {
 
                     val baos = ByteArrayOutputStream()
                     streamingContent?.writeTo(baos)
-                    recordedRequests.add(RecordedHttpCall(method, url, baos.toByteArray()))
+                    val rawBytes = baos.toByteArray()
+                    val isGzip = contentEncoding?.equals("gzip", ignoreCase = true) == true ||
+                        (rawBytes.size >= 2 && rawBytes[0] == 0x1f.toByte() && rawBytes[1] == 0x8b.toByte())
+                    val decodedBytes = if (isGzip) {
+                        GZIPInputStream(ByteArrayInputStream(rawBytes)).readBytes()
+                    } else {
+                        rawBytes
+                    }
+                    recordedRequests.add(RecordedHttpCall(method, url, decodedBytes))
 
                     val responseJson = if (method == "GET") {
                         listResponseJson
