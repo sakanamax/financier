@@ -200,34 +200,44 @@ class CategoryTree<T : CategoryEntity<T>> : Iterable<T> {
             return CategoryTree(roots)
         }
 
+        // ── 從快取清單重建獨立分類樹 ──
+        // 目的：依據傳入的 categories 清單複製節點並按 nested-set (left/right) 建立父子階層。
+        // 原因：舊實作誤讀全域 categoriesList 且直接修改快取內 Category 實例的 parent/children，造成重複呼叫或搬移分類時樹結構損毀。
         fun createFromCache(categories: List<Category>): CategoryTree<Category> {
             val roots = ArrayList<Category>()
-            val addedIds = ArrayList<Long>()
-            fun addCategoryIfNeeded(category: Category, parent: Category?) {
-                if(!addedIds.contains(category.id)) {
-                    addedIds.add(category.id)
-                    if(parent == null) {
-                        roots.add(category)
-                    } else {
-                        parent.addChild(category)
+            var parent: Category? = null
+            val sortedCopies = categories
+                .filter { it.id > 0 }
+                .sortedBy { it.left }
+                .map { src ->
+                    Category().also { copy ->
+                        copy.id = src.id
+                        copy.title = src.title
+                        copy.level = src.level
+                        copy.left = src.left
+                        copy.right = src.right
+                        copy.type = src.type
+                        copy.lastLocationId = src.lastLocationId
+                        copy.lastProjectId = src.lastProjectId
+                        copy.attributes = src.attributes
+                        copy.tag = src.tag
                     }
                 }
-            }
-            fun parseCategoryRecursive(category: Category?, parent: Category?, level: Int) {
-                if(category == null) {
-                    return
+            for (category in sortedCopies) {
+                while (parent != null) {
+                    if (category.left > parent.left && category.right < parent.right) {
+                        parent.addChild(category, false)
+                        break
+                    } else {
+                        parent = parent.parent
+                    }
                 }
-                if(category.title == Category.noCategory().title) {
-                    return
+                if (parent == null) {
+                    roots.add(category)
                 }
-                addCategoryIfNeeded(category, parent)
-                var children = categoriesList.filter { it.left >= category.left && it.right <= category.right && it.id != category.id }
-                for(child in children) {
-                    parseCategoryRecursive(child, category, level + 1)
+                if (category.id > 0 && category.right - category.left > 1) {
+                    parent = category
                 }
-            }
-            for (category in categories) {
-                parseCategoryRecursive(category, null, 0)
             }
             return CategoryTree(roots)
         }

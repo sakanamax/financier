@@ -304,7 +304,18 @@
 - 為 5 支遺漏 `@Test` 標註的舊測試（`AutoBackupSchedulerTest`、`RecurrenceComparatorTest`、`TransactionTitleUtilsTest`、`RecurrenceTest`、`RecurrencePerformanceTest`）補上 `@Test`。
 - 將 `.github/workflows/android-build.yml` 測試指令擴大為全量 `./gradlew testUntiedDebugUnitTest`。
 結果：
-- 本機 QA 腳本與 6 支 Stop Hooks 全數通過，待推送分支驗收雲端全量測試執行結果。
-問題：無
-處置：無
-後續：觀察 GitHub Actions 全量單元測試結果。
+- 本機 QA 腳本與 6 支 Stop Hooks 全數通過。
+- GitHub Actions run `47122709709`（`https://github.com/sakanamax/financier/actions/runs/47122709709`）成功啟動 Robolectric 4.11.1（SDK 34）跑完全套 **273 個單元測試：253 個通過（92.7%，含新增之 12 個雲端同步測試與備份還原測試）、20 個失敗**。
+問題：
+- 喚醒舊測試後抓出上游先前將 Java 改寫為 Kotlin 時遺留的真實程式缺陷與測試污染：
+  1. `CategoriesCache` 為全域靜態快取且 `db.open()` 未清空，造成跨測試分類資料污染（影響 `QifExportTest` 10 例、`CategoryReport*` 2 例、`CsvImportTest` 1 例）；另 `DatabaseAdapter.kt:629` 誤寫 `it.id >= category.left`（影響 `CategoriesTest`、`DatabaseAdapterTest`）。
+  2. `TransactionTitleUtils.kt` 將 `category` 標為 non-null `String`，Java 傳入 `null` 時拋出 NPE（1 例）。
+  3. `CsvExportTest` 轉帳匯出 NPE（2 例）、`RunningBalanceTest` 同毫秒排序（1 例）、`RecurrenceTest` 時區差異（1 例）。
+處置：
+- 針對上述 20 個失敗案例進行根因修復：
+  1. 於 `CategoriesCache.kt` 記錄 `SQLiteDatabase` 實例雜湊並提供 `clear()`，於 `DatabaseAdapter.open()` / `close()` 自動清空，消除跨資料庫分類快取污染。
+  2. 重寫 `CategoryTree.createFromCache`，改為複製獨立節點並依 `left` 建立 nested-set 階層，不再誤讀全域清單或直接改動快取物件；同時修正 `DatabaseAdapter.kt:629` 子樹過濾條件為 `it.left >= category.left`，並於 `moveCategory` 後強制刷新快取、於 `allCategoriesMap` 補齊 `NO_CATEGORY` 與 `SPLIT_CATEGORY`。
+  3. 修正 `DatabaseAdapter` 內 `running_balance` 同毫秒交易的前後筆判定條件（加入 `datetime = ? and transaction_id < / > ?`）。
+  4. 將 `TransactionTitleUtils.kt` 的 `category` 參數改為可空 `String?`，並於 `CsvExport.getCategoryById` 補上 `category == null` 防呆。
+  5. 修正 `RecurrenceIteratorFactory.java` 在 `YEARLY` / `MONTHLY` 搭配 `BYSETPOS` 回推月初時誤將時分秒歸零為 `00:00:00` 的問題，保留原始排程時間。
+後續：推送修正至 `feature/cloud-sync-unit-tests`，驗證全量 273 個單元測試是否全數綠燈。

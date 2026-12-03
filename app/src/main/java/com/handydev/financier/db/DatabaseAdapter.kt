@@ -62,8 +62,12 @@ import kotlin.collections.ArrayList
 @EBean(scope = EBean.Scope.Singleton)
 open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
     private var updateAccountBalance = true
-    fun open() {}
-    fun close() {}
+    open fun open() {
+        CategoriesCache.clear()
+    }
+    open fun close() {
+        CategoriesCache.clear()
+    }
     fun deleteAccount(id: Long): Int {
         val db = db()
         db.beginTransaction()
@@ -460,10 +464,10 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
         if (accountId <= 0) {
             return
         }
-        val previousTransactionBalance = fetchAccountBalanceAtTheTime(accountId, datetime)
+        val previousTransactionBalance = fetchAccountBalanceAtTheTime(accountId, datetime, transactionId)
         val db = db()
         db.execSQL(INSERT_RUNNING_BALANCE, arrayOf<Any>(accountId, transactionId, datetime, previousTransactionBalance + amount))
-        db.execSQL(UPDATE_RUNNING_BALANCE, arrayOf<Any>(deltaAmount, accountId, datetime))
+        db.execSQL(UPDATE_RUNNING_BALANCE, arrayOf<Any>(deltaAmount, accountId, datetime, datetime, transactionId))
     }
 
     private fun updateRunningBalance(oldTransaction: Transaction?, newTransaction: Transaction?) {
@@ -481,11 +485,15 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
         }
         val db = db()
         db.execSQL(DELETE_RUNNING_BALANCE, arrayOf<Any>(accountId, transactionId))
-        db.execSQL(UPDATE_RUNNING_BALANCE, arrayOf<Any>(-amount, accountId, dateTime))
+        db.execSQL(UPDATE_RUNNING_BALANCE, arrayOf<Any>(-amount, accountId, dateTime, dateTime, transactionId))
     }
 
-    private fun fetchAccountBalanceAtTheTime(accountId: Long, datetime: Long): Long {
-        return DatabaseUtils.rawFetchLongValue(this, "select balance from running_balance where account_id = ? and datetime <= ? order by datetime desc, transaction_id desc limit 1", arrayOf(accountId.toString(), datetime.toString()))
+    private fun fetchAccountBalanceAtTheTime(accountId: Long, datetime: Long, transactionId: Long): Long {
+        return DatabaseUtils.rawFetchLongValue(
+            this,
+            "select balance from running_balance where account_id = ? and (datetime < ? or (datetime = ? and transaction_id < ?)) order by datetime desc, transaction_id desc limit 1",
+            arrayOf(accountId.toString(), datetime.toString(), datetime.toString(), transactionId.toString())
+        )
     }
 
     // ===================================================================
@@ -583,6 +591,7 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
             updateCategoryTreeInTransaction(tree)
             updateCategory(category.id, category.title, newCategoryType)
             updateChildCategoriesType(newCategoryType, oldCategory.left, oldCategory.right)
+            updateCategoriesCache(true)
         }
     }
 
@@ -626,7 +635,7 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
         {
             val category = categories.firstOrNull { it.id == excludingTreeId }
             if(category != null) {
-                categories = categories.filter { !((it.id == category.id && it.level == category.level) || (it.id >= category.left && it.id <= category.right && it.level > category.level)) }
+                categories = categories.filter { !((it.id == category.id && it.level == category.level) || (it.left >= category.left && it.right <= category.right && it.level > category.level)) }
             }
         }
         return CategoryTree.createFromCache(categories)
@@ -638,11 +647,17 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
 
     private val allCategoriesTree: CategoryTree<Category>
         get() {
+            updateCategoriesCache(false)
             return CategoryTree.createFromCache(CategoriesCache.categoriesList)
         }
 
     val allCategoriesMap: Map<Long, Category>
-        get() = allCategoriesTree.asMap()
+        get() {
+            val map = HashMap(allCategoriesTree.asMap())
+            map[Category.NO_CATEGORY_ID] = noCategory()
+            map[Category.SPLIT_CATEGORY_ID] = splitCategory()
+            return map
+        }
 
     fun getCategoriesList(includeNoCategory: Boolean): List<Category> {
         getCategories(includeNoCategory).use { c -> return categoriesAsList(c) }
@@ -657,9 +672,10 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
     }
 
     fun updateCategoriesCache(force: Boolean) {
-        if (force || CategoriesCache.categoriesList.isEmpty()) {
+        val currentDb = db()
+        if (force || CategoriesCache.shouldRefresh(currentDb)) {
             allCategories.use { c ->
-                CategoriesCache.updateCache(categoriesAsList(c))
+                CategoriesCache.updateCache(currentDb, categoriesAsList(c))
             }
         }
     }
@@ -1757,7 +1773,7 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
                 + " SET " + AccountColumns.TOTAL_AMOUNT + "=" + AccountColumns.TOTAL_AMOUNT + "+(?) "
                 + " WHERE " + AccountColumns.ID + "=?")
         private const val INSERT_RUNNING_BALANCE = "insert or replace into running_balance(account_id,transaction_id,datetime,balance) values (?,?,?,?)"
-        private const val UPDATE_RUNNING_BALANCE = "update running_balance set balance = balance+(?) where account_id = ? and datetime > ?"
+        private const val UPDATE_RUNNING_BALANCE = "update running_balance set balance = balance+(?) where account_id = ? and (datetime > ? or (datetime = ? and transaction_id > ?))"
         private const val DELETE_RUNNING_BALANCE = "delete from running_balance where account_id = ? and transaction_id = ?"
         private val GET_PARENT_SQL = ("(SELECT "
                 + "parent." + CategoryColumns._id + " AS " + CategoryColumns._id

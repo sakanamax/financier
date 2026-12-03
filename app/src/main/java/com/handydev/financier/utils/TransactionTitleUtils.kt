@@ -3,8 +3,9 @@ package com.handydev.financier.utils
 import com.handydev.financier.model.Category.Companion.isSplit
 
 object TransactionTitleUtils {
+    // ── 允許 category 為 null（相容無分類交易 NO_CATEGORY_ID） ──
     @JvmStatic
-    fun generateTransactionTitle(sb: StringBuilder, payee: String?, note: String?, location: String?, categoryId: Long, category: String): String {
+    fun generateTransactionTitle(sb: StringBuilder, payee: String?, note: String?, location: String?, categoryId: Long, category: String?): String {
         return if (isSplit(categoryId)) {
             generateTransactionTitleForSplit(sb, payee, note, location, category)
         } else {
@@ -12,14 +13,14 @@ object TransactionTitleUtils {
         }
     }
 
-    private fun generateTransactionTitleForRegular(sb: StringBuilder, payee: String?, note: String?, location: String?, category: String): String {
+    private fun generateTransactionTitleForRegular(sb: StringBuilder, payee: String?, note: String?, location: String?, category: String?): String {
         val secondPart = joinAdditionalFields(sb, payee, note, location)
         return if (Utils.isNotEmpty(category)) {
             if (Utils.isNotEmpty(secondPart)) {
                 sb.append(category).append(" (").append(secondPart).append(")")
                 sb.toString()
             } else {
-                category
+                category!!
             }
         } else {
             secondPart
@@ -36,7 +37,7 @@ object TransactionTitleUtils {
         return secondPart
     }
 
-    private fun generateTransactionTitleForSplit(sb: StringBuilder, payee: String?, note: String?, location: String?, category: String): String {
+    private fun generateTransactionTitleForSplit(sb: StringBuilder, payee: String?, note: String?, location: String?, category: String?): String {
         val secondPart = joinAdditionalFields(sb, note, location)
         return if (Utils.isNotEmpty(payee)) {
             if (Utils.isNotEmpty(secondPart)) {
@@ -45,7 +46,7 @@ object TransactionTitleUtils {
         } else {
             if (Utils.isNotEmpty(secondPart)) {
                 sb.append("[...] ").append(secondPart).toString()
-            } else category
+            } else category ?: ""
         }
     }
 

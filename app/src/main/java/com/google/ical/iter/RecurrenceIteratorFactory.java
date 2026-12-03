@@ -244,12 +244,16 @@ public class RecurrenceIteratorFactory {
       switch (freq) {
         case YEARLY:
           start = dtStart instanceof TimeValue
-              ? new DateTimeValueImpl(start.year(), 1, 1, 0, 0, 0)
+              ? new DateTimeValueImpl(
+                  start.year(), 1, 1,
+                  ((TimeValue) dtStart).hour(), ((TimeValue) dtStart).minute(), ((TimeValue) dtStart).second())
               : new DateValueImpl(start.year(), 1, 1);
           break;
         case MONTHLY:
           start = dtStart instanceof TimeValue
-              ? new DateTimeValueImpl(start.year(), start.month(), 1, 0, 0, 0)
+              ? new DateTimeValueImpl(
+                  start.year(), start.month(), 1,
+                  ((TimeValue) dtStart).hour(), ((TimeValue) dtStart).minute(), ((TimeValue) dtStart).second())
               : new DateValueImpl(start.year(), start.month(), 1);
           break;
         case WEEKLY:
