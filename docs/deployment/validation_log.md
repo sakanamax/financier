@@ -416,3 +416,24 @@
 問題：無
 處置：無
 後續：推進第 3 站「實機驗證與非官方測試版 APK 發布評估」（下載最新 APK 實機測試 Dropbox 授權備份與還原，並評估個人固定簽章 Keystore 與個人 Fork Release）。
+
+## 2026-12-03：建立個人固定簽章 Keystore、設定 GitHub Secrets 與升級簽章打包工作流
+
+環境：本地開發環境（macOS OpenSSL 4.1.0，分支 `feature/setup-signing-keystore`）與 GitHub Actions Secrets（`sakanamax/financier`）
+目的：在不於本機安裝 JDK 的前提下，產生個人固定簽章金鑰庫並串接 GitHub Actions 自動建置 `untiedRelease` 正式簽章 APK，支援測試機與日後版本免卸載覆蓋升級及個人 GCP Google Drive OAuth 登記。
+操作：
+- 建立 `feature/setup-signing-keystore` 分支，並更新 `TODO.md` 與 `docs/github-actions-setup.md` 將固定簽章配置列為進行中第一子項。
+- 透過 OpenSSL 4.1.0 於本機產生 RSA 2048-bit（效期 25 年）之 PKCS#12 金鑰庫 `Keys/Signing.keystore`（別名 `financier-personal`，權限 `0600`）與隨機 32 字元密碼檔 `Keys/financier.properties`（`storeFile=../Keys/Signing.keystore`，權限 `0600`），全程未印出任何密碼內容。
+- 驗證公開憑證指紋：
+  - `SHA-1`：`14:9F:D9:9B:A0:32:12:D6:F7:CB:1C:4D:F9:92:CD:44:84:63:03:45`
+  - `SHA-256`：`B1:80:8E:01:96:66:95:28:86:4A:0A:6F:D6:F1:25:1D:1D:69:2A:73:89:90:6E:31:70:ED:40:E5:F2:DF:DD:77`
+- 以 `git check-ignore -v` 確認兩項敏感檔案皆受 `.gitignore` 保護，並透過 `gh secret set --repo sakanamax/financier` 寫入 `SIGNING_KEYSTORE_BASE64`、`SIGNING_KEY_ALIAS`、`SIGNING_STORE_PASSWORD`、`SIGNING_KEY_PASSWORD`。
+- 更新 `.github/workflows/android-build.yml` 新增條件式 `Build Signed Release APK` 步驟（執行 `./gradlew assembleUntiedRelease`、以 `keytool -printcert` 驗證 APK 憑證指紋，並於上傳產物前執行 `rm -rf Keys` 清除暫存金鑰），同步更新 `scripts/qa/qa_github_actions_apk_workflow.sh`。
+- 依 `specs/keepass-spec.md` 將實際建立之 `Keys/Signing.keystore` 與 `Keys/financier.properties` 移入 `README.md` 與 `docs/deployment/runbook.md` 的「🔐 需要備份的檔案（不進 git）」主表格。
+結果：
+- 本機金鑰檔與 GitHub Secrets 皆已就緒，全套 QA 腳本與 6 支 Antigravity Stop Hooks 驗證通過。
+問題：需透過 GitHub Actions 實際執行 `./gradlew assembleUntiedRelease` 與 `keytool -printcert` 驗證 OpenSSL 4.1.0 產出之 PKCS#12 金鑰庫與 JDK 17 / Android `apksigner` 100% 相容。
+處置：待使用者確認後提交並推送 `feature/setup-signing-keystore` 觸發雲端簽章打包驗證。
+後續：
+- 提醒使用者將本機 `Keys/Signing.keystore`（附件）與 `Keys/financier.properties`（備註欄 + 自訂保護欄位）備份至 KeePassXC。
+- 待雲端 CI 產出 `untied/release/Financier.apk` 後合併回 `master`，供使用者下載至獨立測試機實測。

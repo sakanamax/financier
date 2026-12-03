@@ -1,14 +1,14 @@
 # ==========================================
 # Financier 雲端自動編譯與 APK 打包工作流
 # ==========================================
-# 目的：在 GitHub Actions Ubuntu 環境自動編譯 untiedDebug APK 並上傳為可下載 Artifact
-# 原因：採用「全雲端化 Android 開發」策略，免除本機安裝 Android Studio / SDK 的資源負擔，支援實機驗證雲端同步修復
-# 注意：目前僅建置 Debug 測試包，未載入正式 Release Keystore；未來若導入簽章或雲端測試金鑰，須透過 GitHub Secrets 注入，嚴禁明文寫入本檔
+# 目的：在 GitHub Actions Ubuntu 環境自動執行全套單元測試，並產出 untiedDebug 與個人固定簽章之 untiedRelease APK
+# 原因：採用「全雲端化 Android 開發」策略，免除本機安裝 Android Studio / SDK，同時透過固定簽章支援手機直接覆蓋升級與個人 GCP Google Drive OAuth
+# 注意：簽章金鑰與密碼僅透過 GitHub Secrets 在記憶體／暫存目錄注入並於打包後立即清除，嚴禁明文寫入本檔或印出密碼
 
 name: Android CI (Auto Build APK)
 
 # ── 1. 觸發條件設定 ──
-# 目的：於個人主線 master 推送、PR 及功能分支推送時自動驗證編譯並產出測試 APK
+# 目的：於個人主線 master 推送、PR 及功能分支推送時自動驗證編譯並產出 APK
 on:
   push:
     branches:
@@ -36,8 +36,8 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      # ── 3. 執行全專案單元測試與 untiedDebug 編譯打包 ──
-      # 原因：透過 Robolectric 4.11.1 (SDK 34) 執行雲端同步與全部歷史單元測試，再產出測試 APK
+      # ── 3. 執行全專案單元測試與 untiedDebug / untiedRelease 打包 ──
+      # 原因：先以 Robolectric 4.11.1 (SDK 34) 跑通全套單元測試；若有設定簽章 Secrets 則額外建置固定簽章之 untiedRelease APK 並驗證憑證指紋
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -47,8 +47,27 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleUntiedDebug
 
+      - name: Build Signed Release APK
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            mkdir -p Keys
+            printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > Keys/Signing.keystore
+            printf 'storeFile=../Keys/Signing.keystore\nkeyAlias=%s\nstorePassword=%s\nkeyPassword=%s\n' \
+              "$SIGNING_KEY_ALIAS" "$SIGNING_STORE_PASSWORD" "$SIGNING_KEY_PASSWORD" > Keys/financier.properties
+            ./gradlew assembleUntiedRelease
+            "$JAVA_HOME/bin/keytool" -printcert -jarfile app/build/outputs/apk/untied/release/Financier.apk | grep -E "Owner:|SHA1:|SHA256:"
+            rm -rf Keys
+          else
+            echo "Signing secrets not available; skipping assembleUntiedRelease."
+          fi
+
       # ── 4. 上傳 APK 產出物供實機驗證下載 ──
-      # 注意：契約名稱固定為 financier-debug-apks，受 scripts/qa/qa_github_actions_apk_workflow.sh 守護
+      # 注意：契約名稱維持 financier-debug-apks（同時包含 untied/debug/Financier.apk 與 untied/release/Financier.apk），受 qa_github_actions_apk_workflow.sh 守護
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:

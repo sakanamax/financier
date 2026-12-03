@@ -33,7 +33,8 @@ git push origin master
 - GitHub Actions 產生一筆新的 workflow run。
 - Workflow 名稱為 `Android CI (Auto Build APK)`。
 - `Run All Unit Tests` step 會透過 Robolectric 4.11.1（SDK 34）執行全專案 `./gradlew testUntiedDebugUnitTest`（包含雲端同步與歷史單元測試）。
-- `Build Debug APK` step 會接著執行 `./gradlew assembleUntiedDebug`。
+- `Build Debug APK` step 會執行 `./gradlew assembleUntiedDebug`。
+- `Build Signed Release APK` step 在偵測到 GitHub Secrets（`SIGNING_KEYSTORE_BASE64` 等）時，會自動建置個人固定簽章版 `./gradlew assembleUntiedRelease` 並清除暫存金鑰目錄。
 
 使用 GitHub CLI 查看最近的 workflow run：
 
@@ -65,8 +66,10 @@ gh run download <run-id> --name financier-debug-apks
 ```
 
 預期結果：
-- 下載到包含 debug APK 的 artifact 目錄。
-- 目前 artifact 解壓後的 APK 路徑為 `untied/debug/Financier.apk`。
+- 下載到包含 APK 的 artifact 目錄。
+- 解壓後包含兩個安裝包：
+  - `untied/release/Financier.apk`：**推薦安裝**，由個人固定 Keystore 簽章，日後更新可直接覆蓋安裝免卸載（公開憑證 SHA-1：`14:9F:D9:9B:A0:32:12:D6:F7:CB:1C:4D:F9:92:CD:44:84:63:03:45`）。
+  - `untied/debug/Financier.apk`：臨時 Debug 簽章測試包。
 
 範例：
 
@@ -137,14 +140,13 @@ gcloud firebase test android run \
 
 ## 5. 🔐 需要備份的檔案（不進 git）
 
-注意：本專案目前採雲端建置 `untiedDebug` 測試包，工作區內**尚無任何已建立之實體敏感檔案**（完整清單同步維護於根目錄 `README.md`）。
+以下實體檔案含有簽章私鑰或敏感密碼設定，已由 `.gitignore` 排除，必須手動備份至本機 KeePassXC（完整說明同步維護於根目錄 `README.md`）：
 
 | 檔案 | 內容 | KeePassXC 備份方式 |
 |------|------|-------------------|
-| *(目前尚無已建立之實體敏感檔案)* | — | — |
+| `Keys/Signing.keystore` | 個人固定簽章金鑰庫（PKCS#12，別名 `financier-personal`） | 附件上傳（Entry：`financier/Keys/Signing.keystore`） |
+| `Keys/financier.properties` | `storeFile`、`keyAlias`、`storePassword`、`keyPassword` | 備註欄貼完整文字 + 密碼設自訂保護欄位（Entry：`financier/Keys/financier.properties`） |
 
-附註（已在 `.gitignore` 排除，未來若需要建置正式簽章版或啟用雲端憑證，建立後需立即備份至 KeePassXC）：
-- `Keys/financier.properties`（備註欄 + 自訂保護欄位，Entry：`financier/Keys/financier.properties`）
-- `Keys/Signing.keystore`（附件上傳，Entry：`financier/Keys/Signing.keystore`）
+附註（已在 `.gitignore` 排除、目前尚未建立，未來若建立需立即補備份至 KeePassXC）：
 - `fastlane/.env.default`、`fastlane/fastlane_key.json`（備註欄／附件，Entry：`financier/fastlane/<檔名>`）
 - `_prepare_dropbox_keys.sh`、`.env`（備註欄，Entry：`financier/<檔名>`）

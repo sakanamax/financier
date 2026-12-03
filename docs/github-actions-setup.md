@@ -51,8 +51,8 @@ Firebase Test Lab 是進階驗證選項，適合在 GitHub Actions 成功產出 
 - [x] 執行 `assembleUntiedDebug` 指令進行打包
 - [x] 使用 `upload-artifact` 將 APK 產出物上傳到 GitHub 提供下載
 - [x] 將變更推送至 GitHub，並在 Actions 頁面驗證編譯成功、產出 APK 檔
-- [ ] 先手動匯出舊版備份檔後，於實機安裝測試 APK 驗證 App 啟動與 Dropbox 授權備份／還原流程
-- [ ] 評估配置個人固定簽章 Keystore（備份至 KeePassXC 與 GitHub Secrets）以支援後續升級免卸載與個人 GCP Google Drive OAuth
+- [ ] 配置個人固定簽章 Keystore（備份至 KeePassXC 與 GitHub Secrets）以支援後續升級免卸載與個人 GCP Google Drive OAuth
+- [ ] 於獨立測試手機安裝固定簽章版 `untied/release/Financier.apk`，驗證 App 啟動與 Dropbox 授權備份／還原流程
 - [ ] 評估將驗證過的 APK 發布至個人 fork 的 GitHub Release（附非官方聲明、備份警告與 Google Drive 限制說明）並回覆 Issue #25
 - [ ] （進階）評估串接 Firebase Test Lab，自動執行 Robo 測試以驗證 APK 穩定性
 

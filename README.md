@@ -30,17 +30,14 @@ See [License](license.txt)
 
 ## 🔐 需要備份的檔案（不進 git）
 
-> 個人主線說明（完整開發導覽見 [`financier.md`](./financier.md)）：以下記錄含有密鑰或敏感設定、需手動備份至 KeePassXC 之不進版控檔案。
-
-目前工作區尚無已建立之實體敏感檔案（主表格暫空，僅列實際存在之檔案）：
+> 個人主線說明（完整開發導覽見 [`financier.md`](./financier.md)）：以下檔案含有簽章私鑰或敏感設定，需手動備份至 KeePassXC：
 
 | 檔案 | 內容 | KeePassXC 備份方式 |
 |------|------|-------------------|
-| *(目前尚無已建立之實體敏感檔案)* | — | — |
+| `Keys/Signing.keystore` | 個人固定簽章金鑰庫（PKCS#12，別名 `financier-personal`） | 附件（Entry → 進階 → 附件上傳完整檔案；建議標題：`financier/Keys/Signing.keystore`） |
+| `Keys/financier.properties` | `storeFile`、`keyAlias`、`storePassword`、`keyPassword` | 備註欄（直接貼完整文字）；`storePassword` / `keyPassword` 額外設為自訂保護欄位（建議標題：`financier/Keys/financier.properties`） |
 
-**附註（已在 `.gitignore` 排除、未來建立後需補備份之檔案）：**
-- `Keys/financier.properties`：Release 簽章密碼與 ACRA 帳號設定（建立後以「備註欄」貼上完整文字，密碼另設自訂保護欄位；建議標題：`financier/Keys/financier.properties`）。
-- `Keys/Signing.keystore`：Android Release APK 簽章金鑰庫（建立後以「附件」上傳二進位檔；建議標題：`financier/Keys/Signing.keystore`）。
+**附註（已在 `.gitignore` 排除、目前尚未建立，未來建立後需補備份之檔案）：**
 - `fastlane/.env.default` / `fastlane/fastlane_key.json`：Fastlane 環境設定與 Google Play 服務帳號金鑰（建立後分別以「備註欄」與「附件」備份；建議標題：`financier/fastlane/<檔名>`）。
 - `_prepare_dropbox_keys.sh` / `.env`：本機金鑰注入腳本或環境變數（建立後以「備註欄」備份；建議標題：`financier/<檔名>`）。
 

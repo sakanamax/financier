@@ -8,8 +8,8 @@
 ## 進行中
 
 - [ ] **實機驗證與非官方測試版 APK 發布評估**：驗證雲端同步修復後的 APK，並評估建立固定簽章之個人 Fork Release 回應 Issue #25 使用者。→ [`docs/github-actions-setup.md`](./docs/github-actions-setup.md)
-  - [ ] 先手動匯出舊版備份檔後，於實機安裝測試 APK 驗證 App 啟動與 Dropbox 授權備份／還原流程
-  - [ ] 評估配置個人固定簽章 Keystore（備份至 KeePassXC 與 GitHub Secrets）以支援後續升級免卸載與個人 GCP Google Drive OAuth
+  - [ ] 配置個人固定簽章 Keystore（備份至 KeePassXC 與 GitHub Secrets）以支援後續升級免卸載與個人 GCP Google Drive OAuth（進行中）
+  - [ ] 於獨立測試手機安裝固定簽章版 `untied/release/Financier.apk`，驗證 App 啟動與 Dropbox 授權備份／還原流程
   - [ ] 評估將驗證過的 APK 發布至個人 fork 的 GitHub Release（附非官方聲明、備份警告與 Google Drive 限制說明）並回覆 Issue #25
   - [ ] （進階）評估串接 Firebase Test Lab，自動執行 Robo 測試以驗證 APK 穩定性
 
