@@ -58,11 +58,17 @@
 
 ---
 
-## Issue #29：UI 文字顏色不易閱讀
+## Issue #29：UI 文字顏色不易閱讀 (Toast texts unreadable)
 
-### 背景
-部分畫面在特定主題／背景底色下，文字與背景對比度不足，影響日常記帳閱讀體驗。
+### 背景與根因盤點
+使用者於 [handydevcom/financier#29](https://github.com/handydevcom/financier/issues/29) 回報「`Toast texts unreadable. Some texts with white font on light background are totally unreadable. I believe the thaming of the app must be reviewed.`」。
+
+經全面稽核主題與淺色背景 Layout，確認共有四處「深色主題預設白字落入淺色底圖」的病灶：
+1. **系統 Toast 白字淺底**：全域 `AppTheme` 繼承深色 `Theme.AppCompat.NoActionBar`（`textColorPrimary` 為白色）。在 Android 9+（API 28+）日間淺色模式下，系統 Toast 底圖為淺灰白色，直接傳入深色主題 `Activity` Context 呼叫 `Toast.makeText` 會導致 Toast 文字套用純白色。
+2. **淺米白篩選對話框（`BlotterFilterActivity` / `ReportFilterActivity`，底色 `#ffe7d5`）**：`ActivityLayout.addFilterNode(..., darkUI = true)` 僅將標題 `R.id.label` 設為深棕色 `@color/main_text_color`（`#7e442e`），遺漏值欄位 `R.id.data`（如 `"No filter"`）與 `R.id.autocomplete_filter` 輸入框。
+3. **計算機頂部算式列（`calculator.xml`，底色 `#fff6f1`）**：顯示數字 `R.id.result` 設有黑字 `#000000`，但上方運算子 `R.id.op` 漏設 `android:textColor` 而繼承純白字體。
+4. **預算週期子面板（`recur_every_x_day.xml`、`recur_exactly_n_times.xml`、`recur_semi_monthly.xml`、`recur_weekly.xml`，外層 `recur.xml` 底色 `#ffe7d5`）**：子 Layout 內的 `TextView`、`EditText` 與星期 `CheckBox` 皆漏設 `@color/main_text_color`。
 
 ### 任務清單
-- [ ] 從 `upstream/master` 切出 `fix-issue-29`，盤點問題畫面對應的 layout 與 color 資源設定
-- [ ] 調整文字顏色對比度、驗證顯示效果並提交英文 PR 回 upstream
+- [ ] 修正日間模式 Toast 白字淺底與淺米白對話框（Filter / Calculator / Recur）漏改深色字問題，補齊對比度單元測試與 QA 並通過 CI
+- [ ] 從 `upstream/master` 切出純英文分支 `fix-issue-29` 提交 PR 回 upstream

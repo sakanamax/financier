@@ -53,6 +53,7 @@ scripts/qa/qa_github_actions_apk_workflow.sh
 scripts/qa/qa_dropbox_auth.sh
 scripts/qa/qa_google_drive_folder_reuse.sh
 scripts/qa/qa_csv_export_category_guard.sh
+scripts/qa/qa_ui_text_contrast_issue29.sh
 ```
 
 預期結果：
@@ -60,6 +61,7 @@ scripts/qa/qa_csv_export_category_guard.sh
 - QA 通過，確認 Dropbox 採用 `startOAuth2PKCE`、`APP_KEY` 未留白，且使用 `DbxCredential.Writer` / `Reader` JSON 序列化憑證（無長度猜測邏輯）。
 - QA 通過，確認 Google Drive 資料夾查詢正確讀取 `getAppFolder().files` 並排除 `trashed = false` 垃圾桶資料夾。
 - QA 通過，確認 CSV 匯出具備分類空值防呆且 `allCategoriesMap` 涵蓋 `NO_CATEGORY` 與 `SPLIT_CATEGORY`。
+- QA 通過，確認全專案 Toast 統一經由 `UiUtils.makeToast` 隔離日夜系統主題，且淺色底畫面皆明確指定高對比深色字體。
 
 下載 Actions artifact：
 

@@ -470,3 +470,18 @@
 問題：監看 `gh run watch` 期間曾遭遇一次短暫 TCP `connection reset by peer`，重新執行 `gh run view 49306101890` 即確認雲端執行結果為 `success`。
 處置：依 `specs/todo-spec.md` 將 Issue #33 從 `TODO.md` 移除、於 `docs/upstream-issues-backlog.md` 標記 `[x]` 結案，並移除暫存 worktree。
 後續：視當日可用時間決定是否繼續處理開源貢獻 Issue #29（UI 與 Toast 淺底白字問題），或待下次進行 KeePassXC 備份與獨立測試機驗證。
+
+## 2026-12-14：修復上游 Issue #29 Toast 與淺色底畫面文字對比度不足問題
+
+環境：本地開發環境（macOS）與 GitHub Actions `ubuntu-latest` 待驗證
+目的：解決上游 Issue #29（`Toast texts unreadable` 及淺米白底色畫面出現白字無法閱讀問題），透過 Robolectric 驗證 WCAG AA（`>= 4.5:1`）文字對比度並送出開源 PR。
+操作：
+- 於 `UiUtils.java` 新增 `toastContext()` 與 `makeToast()`：針對 API 28+ 依系統日夜模式自動包覆 `Theme_DeviceDefault_Light` 或 `Theme_DeviceDefault`（同時以傳入之 Activity Context 解析多語系字串），並將全專案 28 個檔案的 `Toast.makeText` 統一改由 `UiUtils.makeToast` 建立。
+- 更新 `NodeInflater.kt` 與 `ActivityLayout.kt`：當 `darkUI = true`（淺米白底色篩選對話框）時，同步將值欄位 `R.id.data` 與自動完成輸入框 `R.id.autocomplete_filter`（含 hint）設為深棕色 `@color/main_text_color`（`#7e442e`），且不影響深色背景交易畫面（`darkUI = false`）。
+- 補齊 `calculator.xml`（運算子 `R.id.op`）與 `recur_every_x_day.xml`、`recur_exactly_n_times.xml`、`recur_semi_monthly.xml`、`recur_weekly.xml` 的 `@color/main_text_color` 文字與控制項著色設定。
+- 新增 `UiThemeContrastTest.java`（4 項 Robolectric WCAG AA 對比度測試）與 `scripts/qa/qa_ui_text_contrast_issue29.sh`，同步更新 `TODO.md`、`docs/upstream-issues-backlog.md` 與 `docs/deployment/runbook.md`。
+結果：
+- 本機 5 支 QA 腳本與 6 支 Antigravity Stop Hooks 全數通過。
+問題：需推送觸發 GitHub Actions 執行 Robolectric 實測渲染與全套 283 項單元測試驗證。
+處置：提交變更並推送至遠端執行雲端 CI 驗證。
+後續：確認 CI 全綠後，自 `upstream/master` 切出純英文分支 `fix-issue-29` 送出開源 PR 並完成結案。
