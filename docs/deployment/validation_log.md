@@ -465,6 +465,8 @@
 - 執行全套 `scripts/qa/*.sh` 與 6 支 Antigravity Stop Hooks 驗證。
 結果：
 - 本機 4 支 QA 腳本與 6 支 Stop Hooks 全數通過。
-問題：需推送觸發 GitHub Actions 驗證全套 279 項單元測試通過，再切出上游純淨英文 PR。
-處置：提交變更並推送至遠端執行雲端 CI 驗證。
-後續：確認 CI 綠燈後，自 `upstream/master` 建立純英文分支 `fix-issue-33` 送出開源 PR 並結案。
+- 推送 commit `62e8ea5` 觸發 GitHub Actions run `49306101890`（`https://github.com/sakanamax/financier/actions/runs/49306101890`）：全套 **279 項單元測試 100% 通過**，並順利產出固定簽章版 `untied/release/Financier.apk`。
+- 透過獨立 `git worktree` 自 `upstream/master`（`c96c6d1`）建立純英文分支 `fix-issue-33`（一併補上上游 `allCategoriesTree` 漏呼叫 `updateCategoriesCache(false)` 之冷啟動空快取修正，確認 4 個異動檔 0 非 ASCII 字元），提交 commit `49c54af` 並向上游送出開源貢獻 PR [#37](https://github.com/handydevcom/financier/pull/37)。
+問題：監看 `gh run watch` 期間曾遭遇一次短暫 TCP `connection reset by peer`，重新執行 `gh run view 49306101890` 即確認雲端執行結果為 `success`。
+處置：依 `specs/todo-spec.md` 將 Issue #33 從 `TODO.md` 移除、於 `docs/upstream-issues-backlog.md` 標記 `[x]` 結案，並移除暫存 worktree。
+後續：視當日可用時間決定是否繼續處理開源貢獻 Issue #29（UI 與 Toast 淺底白字問題），或待下次進行 KeePassXC 備份與獨立測試機驗證。

@@ -53,8 +53,8 @@
 3. `ImportExportAsyncTask.onPostExecute()` 第 123 行寫有 `if (result instanceof Exception) return;`，對非 `ImportExportException` 的一般例外靜默吞掉而不顯示錯誤對話框，導致使用者端只看到進度視窗關閉並留下一份空白 `.csv` 檔案。
 
 ### 任務清單
-- [ ] 補齊未分類交易 CSV 匯出單元測試與靜態回歸 QA 腳本，並通過雲端 CI 全套測試驗證
-- [ ] 從 `upstream/master` 切出純英文分支 `fix-issue-33` 提交最小修復 PR 回 upstream
+- [x] 補齊未分類交易 CSV 匯出單元測試與靜態回歸 QA 腳本，並通過雲端 CI 全套測試驗證（2026-12-14 通過 GitHub Actions Run `49306101890`，全套 279 項單元測試 100% 通過）
+- [x] 從 `upstream/master` 切出純英文分支 `fix-issue-33` 提交最小修復 PR 回 upstream（2026-12-14 自 `upstream/master` 送出純英文 PR [#37](https://github.com/handydevcom/financier/pull/37) 結案）
 
 ---
 
