@@ -30,7 +30,7 @@ RAW_TOAST_CALLS=$(grep -rn "Toast\.makeText(" app/src/main/java app/src/googlepl
   | wc -l | tr -d ' ')
 assert_true "$([ "$RAW_TOAST_CALLS" -eq 0 ] && echo 'true' || echo 'false')" "全專案所有 Toast 呼叫皆已統一收斂至 UiUtils.makeToast"
 
-HAS_TOAST_CTX=$(grep -c "Theme_DeviceDefault_Light" "$UI_UTILS")
+HAS_TOAST_CTX=$(grep -c "Theme_Material_Light" "$UI_UTILS")
 assert_true "$([ "$HAS_TOAST_CTX" -gt 0 ] && echo 'true' || echo 'false')" "UiUtils.toastContext 已支援日間淺色系統主題隔離"
 
 # ── 3. 驗證淺色篩選器、計算機與週期對話框具備深色字設定 ──

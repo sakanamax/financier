@@ -482,6 +482,9 @@
 - 新增 `UiThemeContrastTest.java`（4 項 Robolectric WCAG AA 對比度測試）與 `scripts/qa/qa_ui_text_contrast_issue29.sh`，同步更新 `TODO.md`、`docs/upstream-issues-backlog.md` 與 `docs/deployment/runbook.md`。
 結果：
 - 本機 5 支 QA 腳本與 6 支 Antigravity Stop Hooks 全數通過。
-問題：需推送觸發 GitHub Actions 執行 Robolectric 實測渲染與全套 283 項單元測試驗證。
-處置：提交變更並推送至遠端執行雲端 CI 驗證。
+- 首次推送 commit `81f6d3c` 觸發 GitHub Actions run `49313471343`：**282 / 283 項單元測試通過**（日間 Toast 對比度、篩選器 `darkUI` 與全部淺色底 XML Layout 對比度測試皆一次通過），僅 `toastContext_resolvesLightHighContrastText_whenSystemIsInDarkMode` 失敗 1 例。
+問題：
+- `UiUtils.toastContext(context)` 初版從 `base`（即單例 `applicationContext`）而非呼叫端 `context` 讀取 `Configuration.uiMode`，當系統動態切換至深色模式（或測試傳入深色組態 Context）時，`applicationContext` 仍維持啟動時的淺色組態而誤選淺色主題。
+處置：
+- 修正 `UiUtils.toastContext(context)` 改由呼叫端 `context.getResources().getConfiguration().uiMode` 讀取即時日夜模式，並包覆明確的 `Theme_Material` / `Theme_Material_Light`，重新提交推送驗證。
 後續：確認 CI 全綠後，自 `upstream/master` 切出純英文分支 `fix-issue-29` 送出開源 PR 並完成結案。

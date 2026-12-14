@@ -25,17 +25,17 @@ public class UiUtils {
 
     // ── 建立符合系統日夜模式的 Toast 主題 Context（修復 Issue #29） ──
     // 目的：避免深色 AppTheme (Theme.AppCompat.NoActionBar) 的白色文字套用至日間模式下的系統淺色 Toast 背景。
-    // 原因：Android 9+ (API 28+) 在系統淺色模式下使用淺色 Toast 底圖，若直接傳入深色主題 Activity Context 會產生白底白字。
+    // 原因：由呼叫端 context 讀取即時 uiMode（避免動態切換深色模式時 Application Context 組態滯後），並以 applicationContext 包覆明確的 Material Light/Dark 主題避免 Activity 洩漏。
     public static Context toastContext(Context context) {
         Context base = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         int themeResId;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            int nightMode = base.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            int nightMode = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
             themeResId = (nightMode == Configuration.UI_MODE_NIGHT_YES)
-                    ? android.R.style.Theme_DeviceDefault
-                    : android.R.style.Theme_DeviceDefault_Light;
+                    ? android.R.style.Theme_Material
+                    : android.R.style.Theme_Material_Light;
         } else {
-            themeResId = android.R.style.Theme_DeviceDefault;
+            themeResId = android.R.style.Theme_Material;
         }
         return new ContextThemeWrapper(base, themeResId);
     }
