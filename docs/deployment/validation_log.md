@@ -486,5 +486,7 @@
 問題：
 - `UiUtils.toastContext(context)` 初版從 `base`（即單例 `applicationContext`）而非呼叫端 `context` 讀取 `Configuration.uiMode`，當系統動態切換至深色模式（或測試傳入深色組態 Context）時，`applicationContext` 仍維持啟動時的淺色組態而誤選淺色主題。
 處置：
-- 修正 `UiUtils.toastContext(context)` 改由呼叫端 `context.getResources().getConfiguration().uiMode` 讀取即時日夜模式，並包覆明確的 `Theme_Material` / `Theme_Material_Light`，重新提交推送驗證。
-後續：確認 CI 全綠後，自 `upstream/master` 切出純英文分支 `fix-issue-29` 送出開源 PR 並完成結案。
+- 修正 `UiUtils.toastContext(context)` 改由呼叫端 `context.getResources().getConfiguration().uiMode` 讀取即時日夜模式，並包覆明確的 `Theme_Material` / `Theme_Material_Light`，重新提交 commit `cce7833` 推送驗證。
+- 觸發 GitHub Actions run `49314933454`（`https://github.com/sakanamax/financier/actions/runs/49314933454`）：**全套 283 / 283 項單元測試（含 4 項 Robolectric WCAG AA `>= 4.5:1` 對比度驗證）100% 通過**，並順利產出固定簽章版 `untied/release/Financier.apk`。
+- 透過獨立 `git worktree` 自 `upstream/master`（`c96c6d1`）建立純英文分支 `fix-issue-29`（確認 35 個異動檔 0 非 ASCII 字元且無混入個人 CI 或門禁設定），提交 commit `121dd87` 並向上游送出開源貢獻 PR [#38](https://github.com/handydevcom/financier/pull/38)，隨後移除暫存 worktree 並於 `TODO.md` 與 `docs/upstream-issues-backlog.md` 結案。
+後續：下次對話優先提醒完成本機 KeePassXC 金鑰備份，並下載最新固定簽章版 `untied/release/Financier.apk`（已整合 Issue #7、Issue #25、Issue #33 與 Issue #29 全數修復）至獨立測試手機實測。

@@ -70,5 +70,5 @@
 4. **預算週期子面板（`recur_every_x_day.xml`、`recur_exactly_n_times.xml`、`recur_semi_monthly.xml`、`recur_weekly.xml`，外層 `recur.xml` 底色 `#ffe7d5`）**：子 Layout 內的 `TextView`、`EditText` 與星期 `CheckBox` 皆漏設 `@color/main_text_color`。
 
 ### 任務清單
-- [ ] 修正日間模式 Toast 白字淺底與淺米白對話框（Filter / Calculator / Recur）漏改深色字問題，補齊對比度單元測試與 QA 並通過 CI
-- [ ] 從 `upstream/master` 切出純英文分支 `fix-issue-29` 提交 PR 回 upstream
+- [x] 修正日間模式 Toast 白字淺底與淺米白對話框（Filter / Calculator / Recur）漏改深色字問題，補齊對比度單元測試與 QA 並通過 CI（2026-12-14 通過 GitHub Actions Run `49314933454`，全套 283 項單元測試含 Robolectric WCAG AA 對比度測試 100% 通過）
+- [x] 從 `upstream/master` 切出純英文分支 `fix-issue-29` 提交 PR 回 upstream（2026-12-14 自 `upstream/master` 建立 commit `121dd87` 並送出純英文 PR [#38](https://github.com/handydevcom/financier/pull/38) 結案）
