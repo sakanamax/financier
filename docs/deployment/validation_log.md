@@ -452,3 +452,19 @@
 問題：無
 處置：無
 後續：下次對話優先提醒完成本機 KeePassXC 備份，並下載 `untied/release/Financier.apk` 至獨立測試機實測啟動與 Dropbox 備份還原。
+
+## 2026-12-14：補齊上游 Issue #33 CSV 匯出空白檔回歸測試並準備開源 PR
+
+環境：本地開發環境（macOS）與 GitHub Actions `ubuntu-latest` 待驗證
+目的：針對上游 Issue #33（`Empty CSV export`）補齊未分類交易匯出單元測試與靜態回歸 QA 腳本，經雲端 CI 驗證後自 `upstream/master` 切出純英文分支回饋開源社群。
+操作：
+- 盤點確認上游 Issue #33 完整故障鏈：`DatabaseAdapter.allCategoriesMap` 遺漏 `NO_CATEGORY` / `SPLIT_CATEGORY`、`CategoryTree.createFromCache` 破壞父子分類結構、以及 `CsvExport.getCategoryById` 對 `null` 解參考拋出 NPE 並遭 `ImportExportAsyncTask` 靜默吞掉，導致產出空白 `.csv` 檔。
+- 更新 `TODO.md` 與 `docs/upstream-issues-backlog.md` 登錄 Issue #33 任務與根因說明。
+- 於 `app/src/test/java/com/handydev/financier/export/CsvExportTest.java` 新增 `should_export_uncategorized_transaction_with_header_without_empty_output` AAA 回歸測試。
+- 新增 `scripts/qa/qa_csv_export_category_guard.sh` 並同步更新 `docs/deployment/runbook.md`。
+- 執行全套 `scripts/qa/*.sh` 與 6 支 Antigravity Stop Hooks 驗證。
+結果：
+- 本機 4 支 QA 腳本與 6 支 Stop Hooks 全數通過。
+問題：需推送觸發 GitHub Actions 驗證全套 279 項單元測試通過，再切出上游純淨英文 PR。
+處置：提交變更並推送至遠端執行雲端 CI 驗證。
+後續：確認 CI 綠燈後，自 `upstream/master` 建立純英文分支 `fix-issue-33` 送出開源 PR 並結案。

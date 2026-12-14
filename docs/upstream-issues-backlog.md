@@ -42,6 +42,22 @@
 
 ---
 
+## Issue #33：匯出 CSV 產出空白檔案 (Empty CSV export)
+
+### 背景與根因盤點
+使用者於 [handydevcom/financier#33](https://github.com/handydevcom/financier/issues/33) 回報執行 CSV 匯出時，無論先刪除舊檔或重新設定日期區間，產出的 `.csv` 檔案皆為空白。
+
+經追蹤 `Export.java`、`ImportExportAsyncTask.java`、`CsvExport.java`、`DatabaseAdapter.kt` 與 `CategoryTree.kt`，確認完整故障鏈如下：
+1. 上游於 `1bc1ea5` 將 `DatabaseAdapter` 與 `CategoryTree` 轉寫為 Kotlin 時，`DatabaseAdapter.allCategoriesMap` 僅回傳 `allCategoriesTree.asMap()`，漏掉系統內建的 `NO_CATEGORY`（`id = 0`，所有轉帳與未指定分類交易預設值）與 `SPLIT_CATEGORY`（`id = -1`，拆帳主交易）；同時 `CategoryTree.createFromCache` 直接改寫全域快取節點且將孫分類誤掛於根分類下，破壞父分類路徑。
+2. 當使用者匯出範圍內包含任何一筆「未分類交易」、「轉帳」或「拆帳」時，`CsvExport.getCategoryById(id)` 內 `categoriesMap.get(id)` 回傳 `null`，下一行 `if (category.id == 0)` 立即拋出 `NullPointerException`（發生在 `Export.export()` 已建立空檔案、但 64KB `BufferedWriter` 尚未寫入完整內容之時）。
+3. `ImportExportAsyncTask.onPostExecute()` 第 123 行寫有 `if (result instanceof Exception) return;`，對非 `ImportExportException` 的一般例外靜默吞掉而不顯示錯誤對話框，導致使用者端只看到進度視窗關閉並留下一份空白 `.csv` 檔案。
+
+### 任務清單
+- [ ] 補齊未分類交易 CSV 匯出單元測試與靜態回歸 QA 腳本，並通過雲端 CI 全套測試驗證
+- [ ] 從 `upstream/master` 切出純英文分支 `fix-issue-33` 提交最小修復 PR 回 upstream
+
+---
+
 ## Issue #29：UI 文字顏色不易閱讀
 
 ### 背景
