@@ -4,7 +4,7 @@
 
 ## 開發與分支原則
 
-依 [`financier.md`](../financier.md) 的雙軌開發策略，由於 `upstream/master` 尚未導入 GitHub Actions 與升版後的 Robolectric 4.11.1（直接在 `upstream/master` 執行測試會在 JDK 17 崩潰），處理以下項目時採兩階段驗證與回饋流程：
+依 [`README.md`](../README.md) 的雙軌開發策略，由於 `upstream/master` 尚未導入 GitHub Actions 與升版後的 Robolectric 4.11.1（直接在 `upstream/master` 執行測試會在 JDK 17 崩潰），處理以下項目時採兩階段驗證與回饋流程：
 1. **第一階段（個人分支完整測試驗證）**：先從個人 `master` 切出 `feature/*` 開發分支完成修復與單元測試，推上個人 GitHub Actions 確保全套單元測試（273+ 項）綠燈後合併回個人 `master`。
 2. **第二階段（上游純淨英文 PR）**：同步 `upstream/master` 最新乾淨節點並切出獨立修復分支（避免混入個人 `master` 的中文註解、`.agents/` 門禁或個人 CI），維持全英文註解與英文 commit message，將最小變更送 PR 回 `handydevcom/financier`。
 
