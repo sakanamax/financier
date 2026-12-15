@@ -36,6 +36,6 @@
 
 ## 三、任務清單
 
-- [ ] 於母庫 `/Users/max/Downloads/GitLab/sakana_lab` 更新規範：`specs/git-commit-spec.md`（同步鏡像 `.agents/rules/git-commit-spec.md`）、`specs/git-team-commit-spec.md` 與 `specs/antigravity-goal-spec.md`
-- [ ] 於母庫升級 Antigravity（`v1.3.7` / `check_git_command.py v1.2.0`）與 Codex（`v1.2.2` / `check_git_command.py v1.1.0`）門禁範本，同步更新 `CHANGELOG.md`、`template-manifest.json`、`*-hook-spec.md` 與 `agent_templates/README.md`，並通過 `ruff check` 與 8 項離線情境測試
-- [ ] 自母庫將新版 `specs/` 與 `.agents/`（`v1.3.7`）透過不含 `--delete` 之 `rsync` 同步回 `financier`，更新 `specs/.upstream-sync.json` 與母庫 `DOWNSTREAM_PROJECTS.md`
+- [x] 於母庫 `/Users/max/Downloads/GitLab/sakana_lab` 更新規範：`specs/git-commit-spec.md`（同步鏡像 `.agents/rules/git-commit-spec.md`）、`specs/git-team-commit-spec.md` 與 `specs/antigravity-goal-spec.md`（2026-12-15 完成更新並驗證雙向鏡像 100% 一致）
+- [x] 於母庫升級 Antigravity（`v1.3.7` / `check_git_command.py v1.2.0`）與 Codex（`v1.2.2` / `check_git_command.py v1.1.0`）門禁範本，同步更新 `CHANGELOG.md`、`template-manifest.json`、`*-hook-spec.md` 與 `agent_templates/README.md`，並通過 `ruff check` 與 12 項離線情境測試（2026-12-15 於母庫提交 commit `81bf78b`）
+- [x] 自母庫將新版 `specs/` 與 `.agents/`（`v1.3.7`）透過不含 `--delete` 之 `rsync` 同步回 `financier`，更新 `specs/.upstream-sync.json` 與母庫 `DOWNSTREAM_PROJECTS.md`（2026-12-15 完成同步至基準 `81bf78b` 並通過全套 QA 與門禁檢查）

@@ -1,7 +1,7 @@
 {
   "template_name": "antigravity",
-  "template_version": "1.3.6",
-  "last_updated": "2026-11-22",
+  "template_version": "1.3.7",
+  "last_updated": "2026-12-15",
   "target_tool": "Google Antigravity",
   "implementation_status": "offline_validated",
   "runtime_verification": {

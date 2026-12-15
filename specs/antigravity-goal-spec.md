@@ -1,6 +1,6 @@
 # Google Antigravity (AGY) Goal 長任務執行規範
 
-> 最後更新：2026-11-21
+> 最後更新：2026-12-15
 >
 > 維護要求：新增、刪除或修改本文件的實質內容時，必須同步更新上方「最後更新」日期（格式：`YYYY-MM-DD`）。僅複製或搬移檔案而未改變內容時，不得更新日期。
 
@@ -108,39 +108,40 @@
 
 | 旗標 / 參數 | 說明 | 適用情境與風險 |
 | :--- | :--- | :--- |
-| **`--mode accept-edits`** | 自動接受檔案建立與編輯操作（`write_to_file`, `replace_file_content`），但保留 Shell 指令審核。 | **推薦一般程式碼開發**。減少改檔提示，但仍守住終端機命令審核防線。 |
+| **`--mode=auto`** | 自動接受工作區檔案建立與編輯，預設於終端機沙盒執行命令並自動放行安全可逆之建置／測試／QA 指令，但仍攔截不可逆高風險操作與 Hook `ask` / `force_ask` 確認（`v1.3.5+` macOS/Linux、`v1.4.4+` Windows 支援，`v1.5.7+` 預設模式）。 | **最推薦搭配 `/goal`**。效果等同 Claude Code `Auto mode` 與 Codex `Approve for me`，兼顧 0 中斷開發與安全防線。 |
+| **`--mode=accept-edits`** | 自動接受檔案建立與編輯操作，但保留所有 Shell 指令人工審核。 | **適合需逐條審核命令時**。減少改檔提示，但每個測試或 QA 命令仍會暫停詢問。 |
 | **`--effort high`** | 設定推理強度為最高（`low` \| `medium` \| `high`）。 | **強烈推薦搭配 `/goal`**。長任務需要跨檔案深度推理、嚴謹邊界思考與自我稽核。 |
-| **`--dangerously-skip-permissions`** | 自動放行所有工具權限請求（含 Shell 指令、檔案編輯、MCP 呼叫），完全無人值守。 | **極高風險**。僅建議在隔離容器或無機敏資源之沙盒環境使用；本專案含 `.env`、Secret Manager 與 Cloud Run 部署，**常態開發嚴禁使用**！ |
-| **`--sandbox`** | 啟用終端機沙盒限制，隔離檔案系統與網路存取。 | 適合執行不信任的外部腳本或高風險實驗。 |
+| **`--dangerously-skip-permissions`** | 自動放行所有工具權限請求（對應 `toolPermission: "always-proceed"`），完全跳過一般詢問（且會覆蓋 `auto` 模式）。 | **極高風險**。僅建議在隔離容器或無機敏資源之沙盒環境使用；本專案含 `.env`、Secret Manager 與 Cloud Run 部署，**常態開發嚴禁使用**！ |
+| **`--sandbox`** | 啟用終端機沙盒限制，隔離檔案系統與網路存取（`auto` 模式已自動啟用）。 | 適合執行不信任的外部腳本或高風險實驗。 |
 
 ### 2. TUI 互動介面快捷鍵與設定 (`Shift + Tab` 與 `/config`)
 
 若已在 `agy` 交談介面中，無需重啟 CLI，可透過以下方式即時切換：
 
 1. **快捷鍵 `Shift + Tab`（即時切換模式）**：
-   - 按下 **`Shift + Tab`** 可在交談介面直接循環切換 Agent 執行模式：
-     - **`Default`（預設互動模式）**：檔案編輯與 Shell 命令皆需審核。
-     - **`accept-edits`（自動接受編輯模式）**：狀態列會顯示 `accept-edits`。此時所有檔案建立（`write_to_file`）與程式碼修改（`replace_file_content`）**一律自動放行，不需人工逐個檔案點確認**。
-     - **`plan`（規劃模式）**：唯讀規劃，不修改檔案或執行命令。
-   - 👉 **跑 `/goal` 時的快捷操作**：按下 `Shift + Tab` 切換至 **`accept-edits`**，立即消除所有檔案修改提示！
-2. **`/config` 指令（全域與工具政策設定）**：
-   - 輸入 **`/config`** 開啟互動面板，將 **Tool Execution Policy**（或 Auto-Execution Policy）切換為 **`always-proceed`**，自動放行工作區內之測試與指令。
-3. **Tool Approval 的「Always allow for this session」機制**：
-   - 當 Antigravity 首次提示執行 `./scripts/qa/*.sh`、`pytest` 或 `git status` 時，選擇 **「Always allow for this session」**（本次連線永久允許此命令）。
-   - **效果等同於 Codex 的 `Approve for me` 或 Claude Code 的 `Auto mode`**：低風險的編譯、測試與 QA 命令將全自動執行不中斷，而高風險的雲端部署或刪除動作依然會保留審核彈窗！
+   - 按下 **`Shift + Tab`** 可在交談介面直接循環切換 Agent 執行模式（`default` → `accept-edits` → `auto` → `plan` → `default`）：
+     - **`default`（預設互動模式）**：檔案編輯與 Shell 命令皆需審核。
+     - **`accept-edits`（自動接受編輯模式）**：狀態列顯示 `accept-edits`，工作區檔案建立與修改自動放行，但終端機命令仍需審核。
+     - **`auto`（自動安全分流模式）**：狀態列顯示 `auto`。工作區改檔與安全可逆的測試、編譯、QA 命令皆自動放行不中斷，不可逆高風險操作與 Hook 確認仍會暫停詢問。
+     - **`plan`（規劃模式）**：先唯讀分析與規劃步驟，確認後再動手寫程式。
+   - 👉 **跑 `/goal` 時的快捷操作**：按下 `Shift + Tab` 切換至 **`auto`** 模式！
+2. **`/config` 指令（工具權限政策確認）**：
+   - 輸入 **`/config`** 開啟互動面板，確認 **Tool Permission**（`toolPermission`）維持為 **`request-review`**（或 `proceed-in-sandbox`），並將 **Agent Mode** 選為 **`auto`**。
+   - ⚠️ **注意**：請勿將 `Tool Permission` 設為 `always-proceed`！因為 `always-proceed` 優先權高於 `auto` 模式，會直接覆蓋 `auto` 的安全評估並自動吞掉 PreToolUse Hook 的 `"ask"` 確認提示。
+3. **Tool Approval 的單次與區間授權機制**：
+   - 若環境不支援終端機沙盒而退回 `accept-edits` 模式，當首次提示執行 `./scripts/qa/*.sh` 或 `pytest` 時，可選擇允許該安全前綴命令，而高風險的雲端部署、`git push` 或刪除動作依然保留審核提示。
 
 ### 3. 建議最佳無人值守操作 SOP
 
 執行 `/goal` 長任務時，最推薦的流暢操作流程：
 
-1. 啟動 CLI：`agy --effort high`
-2. 按下 **`Shift + Tab`** 切換至 **`accept-edits`**（自動放行改檔）。
-3. 透過 **`/config`** 將 **Tool Execution Policy** 設為 **`always-proceed`**（或在第一次 QA 命令時選擇「Always allow for this session」自動放行指令）。
-4. 輸入 Goal 指令啟動長任務：
+1. 透過 `/config` 確認 **Tool Permission** 為 **`request-review`**（避免 `always-proceed` 覆蓋安全防線）。
+2. 啟動 CLI：`agy --mode=auto --effort high`（若已在交談介面中，按 **`Shift + Tab`** 切換至 **`auto`** 模式）。
+3. 輸入 Goal 指令啟動長任務：
    ```text
    /goal 請依照 specs/antigravity-goal-spec.md 完成 TODO.md 中「<母項名稱>」項目
    ```
-   👉 **雙重配合下，程式碼修改與 QA 驗證全程 0 中斷，且雲端部署與資安邊界依然受到保護！**
+   👉 **在 `auto` + `request-review` 配合下，程式碼修改、QA 驗證與子項 `git commit` 全程 0 中斷，而未授權的 `git push`、建分支、雲端部署與資安邊界依然受到 PreToolUse Hook 與沙盒完整保護！**
 
 ---
 

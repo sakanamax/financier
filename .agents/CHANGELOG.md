@@ -15,13 +15,20 @@
 | `check_unit_test.py` | `v1.2.4` | `2026-11-22` | `specs/unit-test-spec.md` | Stop Hook | 1. 變更邏輯時自動探索並執行根目錄與子專案單元測試<br>2. **動態隔離獨立子 Git Repo（根治外層 Stop 攔截死循環）**<br>3. **語言對齊（僅 .py 異動觸發）與自適應 pytest 支援** |
 | `check_todo_format.py` | `v1.2.1` | `2026-11-22` | `specs/todo-spec.md` | Stop Hook | 1. TODO.md 更新日期與單一（進行中）項目檢查<br>2. 無 TODO.md 時優雅放行 |
 | `check_keepass_backup.py`| `v1.2.3` | `2026-09-24` | `specs/keepass-spec.md` | Stop Hook | 1. 敏感檔案（.env / key.json / .pem）防進 Git<br>2. 自動驗證主文件（README.md）備份表格完整性<br>3. **掃描排除各 AI 工具設定目錄**<br>4. KeePassXC 備份提醒 |
-| `check_git_command.py` | `v1.1.2` | `2026-11-22` | `specs/git-commit-spec.md` | PreToolUse Hook | 1. 即時攔截非法 commit 格式 (50/72 原則)<br>2. 攔截私自開分支與未授權 git push<br>3. 放行 `git branch` 唯讀選項查詢 |
+| `check_git_command.py` | `v1.2.0` | `2026-12-15` | `specs/git-commit-spec.md` | PreToolUse Hook | 1. 以 `shlex` 拆解 Git 子命令（消除引號字串誤殺與 `git -C` 漏抓）<br>2. 硬性 `deny`（敏感檔 `git add`、50/72 格式、複合寫入串接、未授權 Force Push）最優先執行防短路<br>3. 支援 `/goal` 與 `goal-spec` 跨回合自動 commit，其餘人工授權點升級為 `force_ask` |
 | `runtime_state.py` | `v1.0.0` | `2026-09-25` | `specs/antigravity-hook-spec.md` | 共用元件 | 以設定雜湊記錄每個 clone 的首次實機觸發狀態，固定大小且失敗不阻擋門禁 |
 | `run_with_runtime_state.py` | `v1.0.0` | `2026-09-25` | `specs/antigravity-hook-spec.md` | Hook Wrapper | 記錄事件後透明轉送 stdin、stdout、stderr 與結束碼至原門禁腳本 |
 
 ---
 
 ## 版本演進紀錄
+
+### v1.3.7 (2026-12-15)
+- **修復 `check_git_command.py` 複合指令短路與授權放行缺口（升版至 `v1.2.0`）**：
+  1. 以 `shlex` 拆解實際執行的 Git 子命令與參數（支援 `git -C` 全域選項並消除 `-m` 引號內文字或 `grep` 字串誤判）。
+  2. 重排審查順序，將敏感檔案 `git add`（新增 `.keystore` 防護）、`git commit` 50/72 格式、同一行 `&&`/`;` 混用串接寫入操作（建分支／`commit`／`push`）與未明確授權之 Force Push 一律列為最優先硬性 `deny`，根治被前段分支／推送檢查提前 `return` 短路跳過的問題。
+  3. 強化授權分流：支援讀取 `lastUserInput` 與 `transcript.jsonl` 跨回合識別 `/goal` 及 `goal-spec` 長任務自動放行合規 `git commit`，並將建分支、`git push` 與非 `/goal` 未見明確 `commit` 指示之提交由 `"ask"` 升級為 `"force_ask"`，防止遭快取或 `always-proceed` 靜默吞沒。
+- **雙向規範同步**：同步更新 `.agents/rules/git-commit-spec.md`（補齊禁止 `&&` 串接、嚴禁擅自 Force Push 與同意改檔不等於授權提交條款）及 `.agents/rules/antigravity-hook-spec.md` 版本號為 `1.3.7`。
 
 ### v1.3.6 (2026-11-22)
 - **通過 `ruff` 靜態語法與品質檢查 (`language-linter-spec`)**：修正 `check_dev_spec.py` (`B007` 未使用迴圈變數)、`check_git_command.py` (`F841` 未使用區域變數)、`check_qa_execution.py` (`F841` 未使用區域變數)、`check_todo_format.py` (`E741` 單字母變數 `l`) 與 `check_unit_test.py` (`E701` 單行多敘述)，全數通過 `ruff check` 零錯誤檢查。

@@ -490,3 +490,20 @@
 - 觸發 GitHub Actions run `49314933454`（`https://github.com/sakanamax/financier/actions/runs/49314933454`）：**全套 283 / 283 項單元測試（含 4 項 Robolectric WCAG AA `>= 4.5:1` 對比度驗證）100% 通過**，並順利產出固定簽章版 `untied/release/Financier.apk`。
 - 透過獨立 `git worktree` 自 `upstream/master`（`c96c6d1`）建立純英文分支 `fix-issue-29`（確認 35 個異動檔 0 非 ASCII 字元且無混入個人 CI 或門禁設定），提交 commit `121dd87` 並向上游送出開源貢獻 PR [#38](https://github.com/handydevcom/financier/pull/38)，隨後移除暫存 worktree 並於 `TODO.md` 與 `docs/upstream-issues-backlog.md` 結案。
 後續：下次對話優先提醒完成本機 KeePassXC 金鑰備份，並下載最新固定簽章版 `untied/release/Financier.apk`（已整合 Issue #7、Issue #25、Issue #33 與 Issue #29 全數修復）至獨立測試手機實測。
+
+## 2026-12-15：回修母庫 `sakana_lab` Git 門禁 `v1.3.7` 並同步回 `financier`
+
+環境：本地開發環境（macOS，母庫 `/Users/max/Downloads/GitLab/sakana_lab` 與本專案 `/Users/max/Downloads/Github/financier`）
+目的：修補 `check_git_command.py` 在複合串接指令（`&&` / `;`）下的提前 `return` 短路漏洞與 `always-proceed` 靜默放行問題，補齊單人／團隊 Commit 規範與 AGY Goal `auto` 模式建議，並將母庫最新版同步回 `financier`。
+操作：
+- 於母庫更新 `specs/git-commit-spec.md`（及鏡像 `.agents/rules/git-commit-spec.md`）、`specs/git-team-commit-spec.md` 與 `specs/antigravity-goal-spec.md`。
+- 升級母庫 Antigravity `check_git_command.py` 至 `v1.2.0`（範本 `v1.3.7`）與 Codex `check_git_command.py` 至 `v1.1.0`（範本 `v1.2.2`）：導入 `shlex` 子句解析、硬性 `deny`/`block` 優先執行（敏感檔含 `.keystore`、50/72 格式、禁止複合寫入串接、未授權 Force Push）、支援 `/goal` 與 `goal-spec` 跨回合自動提交，並將人工授權點升級為 `force_ask`。
+- 執行 `ruff check` 與 12 項離線情境測試全數通過後，於母庫提交 commit `81bf78b`。
+- 使用不含 `--delete` 之 `rsync -a --exclude '__pycache__'` 將母庫 `specs/` 與 `agent_templates/antigravity/` 同步回 `financier`，更新 `specs/.upstream-sync.json`（基準 `81bf78b`、日期 `2026-12-15`、Antigravity `1.3.7`）並回寫登記母庫 `DOWNSTREAM_PROJECTS.md`。
+- 依 `specs/todo-spec.md` 於 `docs/sakana-lab-hook-fix-plan.md` 標記 `[x]` 結案，並從 `TODO.md` 移除已完成母項。
+結果：
+- `financier` 現已升級至 Antigravity `1.3.7` 門禁與最新 25 份 `specs/` 規範。
+- 全套 5 支專案靜態 QA 腳本、6 支 Stop Hooks 與新版 `check_git_command.py v1.2.0` 離線驗證全數通過。
+問題：無
+處置：無
+後續：視需求提交本次同步變更，並推進 KeePassXC 備份、測試機 APK 實測或 Remote Agent 雲端開源貢獻試跑（Issue #19 / #30）。
