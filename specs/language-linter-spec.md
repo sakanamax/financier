@@ -1,12 +1,12 @@
 # 程式語言 Linter 工具鏈規範 (Language Linter Specification)
 
-> 最後更新：2026-11-23
+> 最後更新：2026-11-28
 >
 > 維護要求：新增、刪除或修改本文件的實質內容時，必須同步更新上方「最後更新」日期（格式：`YYYY-MM-DD`）。僅複製或搬移檔案而未改變內容時，不得更新日期。
 
 適用情境：任何由 AI 工具協作或多人共同維護的軟體專案，作為各程式語言「第一道靜態語法與品質檢查（Static Analysis）」之標準選型與執行依據。
 
-本規範與自動化 Stop Hook 解耦（預設不強制掛入 Hook，避免環境缺套件或歷史程式碼造成無窮迴圈），可於專案初始化、日常開發自檢或透過 `@[specs/language-linter-spec.md]` 按需引用。
+本規範支援掛載為自動化 Stop Hook（如 `.agents/scripts/check_language_linter.py`）：透過「僅掃描本次 Git 新增／修改檔案」與「環境自適應分級（有 `.venv` 指引安裝 `ruff`、無 `.venv` 退回 `ast.parse`；Shell 必跑 `-n` 並於具備 `shellcheck` 時攔截 `error` 等級錯誤）」，徹底避免歷史舊檔無窮迴圈與環境缺套件卡死問題。
 
 ---
 

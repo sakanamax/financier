@@ -1,6 +1,6 @@
 # Antigravity Hook 與自動化門禁維護規範
 
-> 規範版本：1.3.7
+> 規範版本：1.4.0
 >
 > 最後更新：2026-12-15
 >
@@ -18,6 +18,7 @@
 - `specs/dev-spec.md`
 - `specs/git-commit-spec.md`
 - `specs/keepass-spec.md`
+- `specs/language-linter-spec.md`
 - `specs/qa-spec.md`
 - `specs/todo-spec.md`
 - `specs/unit-test-spec.md`
@@ -106,6 +107,13 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--version", "-v"):
 2. `qa_all.py` 必須依 `qa-spec.md` 驗證所有 `qa_*` 腳本已完整分類，Hook 不可以單純忽略清單代替防漏檢查。
 3. 只有在 `qa_all.py` 不存在時，Hook 才可回退為逐支執行 QA。
 4. Hook 必須保留 exit code `1`、`2` 與 timeout 失敗語意，不得將前置條件不足轉成成功。
+
+### Language Linter Stop 門禁分流
+
+1. `check_language_linter.py` 僅針對本次 Git 新增或修改之檔案執行增量靜態檢查（涵蓋產品程式碼、`scripts/qa/`、`scripts/test/` 與 `.agents/scripts/`，排除 `.venv`、`node_modules` 等相依產物與獨立子 Git Repo），嚴禁全庫掃描未修改之歷史舊檔。
+2. Python（`*.py`）：若專案或子專案存在 `.venv`/`venv` 但未安裝 `ruff`，門禁應攔截並指引執行 `<venv>/bin/pip install ruff`；已安裝 `ruff` 時自動判別有無設定檔（無設定檔時帶入 `--no-cache --select E,F,B --ignore E501,B008,E402,B905`）；若專案無虛擬環境則退回內建 `ast.parse` 檢查語法。
+3. JavaScript／TypeScript：優先呼叫專案本地 `node_modules/.bin/biome` 或 `eslint`（需具備對應設定檔），無打包工具之純 JS 則呼叫 `node --check`。
+4. Shell（`*.sh`, `*.bash`, `*.zsh`）：必跑對應直譯器 `-n` 語法檢查；若系統安裝 `shellcheck`，對 `sh`/`bash` 腳本額外執行 `--severity=error` 嚴重錯誤檢查（`zsh` 跳過 `shellcheck` 避免 `SC1071` 誤報）。
 
 ---
 

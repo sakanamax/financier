@@ -10,6 +10,7 @@
 | 腳本名稱 | 目前版本 | 最後更新 | 守護規範 | 類型 | 核心功能與防護 |
 |---|---|---|---|---|---|
 | `check_dev_spec.py` | `v1.2.4` | `2026-11-22` | `specs/dev-spec.md`<br>`specs/antigravity-hook-spec.md` | Stop Hook | 1. Env 檔案 Key 對齊檢查<br>2. 變更程式時強制更新 validation log<br>3. 子專案就近感知（優先尋找子專案 log）<br>4. **獨立子 Git Repo 強固隔離與純刪除豁免**<br>5. **納入各 AI 工具設定目錄排除支援**<br>6. Hook 異動時強制更新 CHANGELOG.md |
+| `check_language_linter.py` | `v1.0.0` | `2026-11-28` | `specs/language-linter-spec.md` | Stop Hook | 1. **增量變更精準檢查（不碰歷史舊檔防死循環）**<br>2. Python `ruff` 有無設定檔雙軌分流、缺 `ruff` 引導安裝至 `.venv`、無 `.venv` 退回 `ast.parse`<br>3. JS/TS 本地 `biome`/`eslint` 與 `node --check` 自適應<br>4. Shell 必跑 `-n` 語法檢查與 `shellcheck --severity=error` 防護（豁免 `zsh` 防 SC1071）<br>5. 涵蓋測試檔與 `.agents/scripts/` 自身受檢並隔離獨立子 Repo |
 | `check_comment_style.py` | `v1.2.4` | `2026-09-24` | `specs/chinese-comment-style.md` | Stop Hook | 1. 繁體中文用途標頭與步驟大框檢查<br>2. 全面納入階段目錄程式碼檢查<br>3. 支援 .gitignore 與 requirements.txt 註解防護<br>4. **強固獨立子 Repo 邊界與排除 AI 工具設定目錄** |
 | `check_qa_execution.py` | `v1.2.5` | `2026-11-22` | `specs/qa-spec.md` | Stop Hook | 1. 優先執行根目錄與子專案 `qa_all.py` 日常入口<br>2. 無 `qa_all.py` 時才回退逐支執行<br>3. **掃描子專案時嚴格過濾獨立子 Git Repo**<br>4. **保留所有非零 exit code 與 timeout 失敗語意** |
 | `check_unit_test.py` | `v1.2.4` | `2026-11-22` | `specs/unit-test-spec.md` | Stop Hook | 1. 變更邏輯時自動探索並執行根目錄與子專案單元測試<br>2. **動態隔離獨立子 Git Repo（根治外層 Stop 攔截死循環）**<br>3. **語言對齊（僅 .py 異動觸發）與自適應 pytest 支援** |
@@ -22,6 +23,13 @@
 ---
 
 ## 版本演進紀錄
+
+### v1.4.0 (2026-12-15)
+- **新增程式語言靜態檢查門禁 (`language-linter-guard` / `check_language_linter.py` v1.0.0)**：
+  1. 僅針對本次 Git 新增或修改之檔案執行毫秒級靜態檢查（涵蓋產品程式碼、`scripts/qa/`、`scripts/test/` 與 `.agents/scripts/`，排除 `.venv`、`node_modules` 與獨立子 Git Repo），根治歷史舊檔引發之無窮迴圈。
+  2. Python 雙軌與環境自適應：存在 `.venv` 但未裝 `ruff` 時攔截並指引安裝至 `.venv`；已裝 `ruff` 時自動區分有無設定檔；無 `.venv` 之輕量專案自動降級為 `ast.parse`。
+  3. JS/TS 與 Shell 分級防護：支援本地 `biome` / `eslint` 與純 JS `node --check`；Shell 必跑直譯器 `-n` 語法檢查，並於系統具備 `shellcheck` 時對 `sh`/`bash` 額外攔截 `error` 等級嚴重錯誤。
+- **雙向規範與 Manifest 對齊**：基於 `v1.3.7` 同步更新 `specs/language-linter-spec.md`、`.agents/rules/language-linter-spec.md`、`specs/antigravity-hook-spec.md`、`.agents/rules/antigravity-hook-spec.md` 與 `template-manifest.json` 版本至 `1.4.0`。
 
 ### v1.3.7 (2026-12-15)
 - **修復 `check_git_command.py` 複合指令短路與授權放行缺口（升版至 `v1.2.0`）**：

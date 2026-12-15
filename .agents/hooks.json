@@ -9,6 +9,16 @@
       }
     ]
   },
+  "language-linter-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/scripts/run_with_runtime_state.py\" Stop check_language_linter.py",
+        "timeout": 15
+      }
+    ]
+  },
   "dev-spec-guard": {
     "enabled": true,
     "Stop": [
