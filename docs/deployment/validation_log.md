@@ -520,7 +520,8 @@
 - 新增 `UnassignedCategoryAttributeTest.java`（4 項 AAA Robolectric 單元測試，涵蓋 `TransactionActivity` 編輯重現、既有 SQLite `NULL` 列向後相容、預設值／未指派混合收集與拆帳空值過濾）及 `scripts/qa/qa_unassigned_category_attribute_issue19.sh`。
 - 更新 `TODO.md`、`docs/upstream-issues-backlog.md` 與 `docs/deployment/runbook.md`，並執行全套 `scripts/qa/*.sh` 與單元測試驗證。
 結果：
-- 本機全套 6 支 `scripts/qa/*.sh` 靜態回歸 QA 腳本與 Robolectric 單元測試全數通過，並推送 `feature/fix-issue-19` 至 `origin` 執行 GitHub Actions CI 驗證。
+- 本機全套 6 支 `scripts/qa/*.sh` 靜態回歸 QA 腳本與 Robolectric 單元測試全數通過，推送 `feature/fix-issue-19`（`1143597`）後觸發 GitHub Actions Run `50478170007`（`https://github.com/sakanamax/financier/actions/runs/50478170007`）全部通過（`success`，含 4 項新增測試共 287 項單元測試全綠）。
+- 經本機 Code Review 確認無邏輯缺陷後快轉合併回個人 `master`，並透過獨立 `git worktree` 自 `upstream/master`（`c96c6d1`）建立純英文分支 `fix-issue-19`（`62fa0a2`，確認 3 個異動檔 0 非 ASCII 字元），向上游送出開源貢獻 PR [#39](https://github.com/handydevcom/financier/pull/39) 並完成結案。
 問題：雲端 VM 預設 `JAVA_HOME` 為 OpenJDK 21，直接啟動 Gradle 8.0 會遭遇 `Unsupported class file major version 65`。
-處置：於雲端 VM 安裝並指定 `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64` 對齊 CI JDK 17 環境完成本地單元測試預檢，再推送至 GitHub Actions 驗證全套測試。
-後續：保持停留在 `feature/fix-issue-19` 分支（不合併回 `master`、不對上游開立 PR），回報根因分析、修改摘要與 GitHub Actions Run 連結供檢視確認。
+處置：於雲端 VM 安裝並指定 `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64` 對齊 CI JDK 17 環境完成本地單元測試預檢，再推送至 GitHub Actions 驗證全套測試；確認綠燈後完成雙軌合回與上游 PR 提交並清理暫存 worktree 與功能分支。
+後續：推進 `TODO.md` 剩餘待辦（KeePassXC 備份與獨立測試機實測固定簽章版 `untied/release/Financier.apk`），或挑選下一個上游 Issue（如 Issue #30）繼續練習 Remote Agent / `/automation`。

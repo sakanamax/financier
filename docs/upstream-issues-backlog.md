@@ -86,5 +86,5 @@
 3. **拆帳子交易 `Map<Long, String>` 潛在空值風險**：Java 端 `SplitTransactionActivity.getAttributes()` 會將 `(ta.attributeId, ta.value)` 放入 `HashMap<Long, String>`，若帶入 `null` 值交由 Kotlin `DatabaseAdapter.insertAttributes(transactionId, categoryAttributes)` 以 `for ((key, value) in categoryAttributes)` 解構，同樣存在非空型別契約衝突與寫入 `NULL` 列問題。
 
 ### 任務清單
-- [ ] 於 `feature/fix-issue-19` 實作 `DatabaseAdapter.kt` 讀寫雙向空值防呆與 `CategorySelector.kt` 未指派屬性過濾，補齊 AAA Robolectric 單元測試與靜態回歸 QA 腳本並通過雲端 GitHub Actions 全套測試驗證
-- [ ] 待檢視確認後合併回個人 `master`，並視指示自 `upstream/master` 切出純英文分支提交 PR 回 upstream
+- [x] 於 `feature/fix-issue-19` 實作 `DatabaseAdapter.kt` 讀寫雙向空值防呆與 `CategorySelector.kt` 未指派屬性過濾，補齊 AAA Robolectric 單元測試與靜態回歸 QA 腳本並通過雲端 GitHub Actions 全套測試驗證（2026-12-19 由 Remote Agent 完成實作並通過 GitHub Actions Run `50478170007`，全套 287 項單元測試 100% 通過）
+- [x] 待檢視確認後合併回個人 `master`，並視指示自 `upstream/master` 切出純英文分支提交 PR 回 upstream（2026-12-19 已快轉合併回個人 `master`，並自 `upstream/master` 建立純英文分支 `fix-issue-19` commit `62fa0a2` 送出 PR [#39](https://github.com/handydevcom/financier/pull/39) 結案）
