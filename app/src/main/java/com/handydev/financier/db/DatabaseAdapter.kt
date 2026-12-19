@@ -281,24 +281,34 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
         }
     }
 
+    // ── 過濾未指派（value == null）之交易分類屬性寫入（修復 Issue #19） ──
+    // 目的：避免未選取選項的 ListAttributeView 將無意義的 NULL 列寫入 transaction_attribute，並防止 Java 端拆帳 Map<Long, String> 帶入 null 值時於 Kotlin 解構觸發 NullPointerException。
+    // 原因：ListAttributeView 未選取時 value() 回傳 null；僅持久化實際已指派值的屬性，讀取時未命中即自然回退至 Attribute.defaultValue。
     private fun insertAttributes(transactionId: Long, attributes: List<TransactionAttribute>) {
         for (a in attributes) {
-            a.transactionId = transactionId
-            val values = a.toValues()
-            db().insert(DatabaseHelper.TRANSACTION_ATTRIBUTE_TABLE, null, values)
+            if (a.value != null) {
+                a.transactionId = transactionId
+                val values = a.toValues()
+                db().insert(DatabaseHelper.TRANSACTION_ATTRIBUTE_TABLE, null, values)
+            }
         }
     }
 
-    private fun insertAttributes(transactionId: Long, categoryAttributes: Map<Long, String>?) {
+    private fun insertAttributes(transactionId: Long, categoryAttributes: Map<Long, String?>?) {
         if (categoryAttributes != null && categoryAttributes.size > 0) {
             val attributes: MutableList<TransactionAttribute> = LinkedList()
-            for ((key, value) in categoryAttributes) {
-                val a = TransactionAttribute()
-                a.attributeId = key
-                a.value = value
-                attributes.add(a)
+            for (entry in categoryAttributes.entries) {
+                val value = entry.value
+                if (value != null) {
+                    val a = TransactionAttribute()
+                    a.attributeId = entry.key
+                    a.value = value
+                    attributes.add(a)
+                }
             }
-            insertAttributes(transactionId, attributes)
+            if (attributes.isNotEmpty()) {
+                insertAttributes(transactionId, attributes)
+            }
         }
     }
 
@@ -1089,6 +1099,9 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
             }
         }
 
+    // ── 防範讀取 SQLite transaction_attribute.value 為 NULL 時觸發 Kotlin Map 非空斷言閃退（修復 Issue #19） ──
+    // 目的：相容既有資料庫或備份檔中已存在 value IS NULL 的交易屬性列，確保編輯或複製交易時不會拋出 NullPointerException。
+    // 原因：上游將 DatabaseAdapter 轉寫為 Kotlin 後，c.getString() 遇 SQLite NULL 回傳 null，直接塞入 HashMap<Long, String> / EnumMap<SystemAttribute, String> 會觸發非空檢查崩潰。
     fun getAllAttributesForTransaction(transactionId: Long): Map<Long, String> {
         val c = db().query(DatabaseHelper.TRANSACTION_ATTRIBUTE_TABLE, TransactionAttributeColumns.NORMAL_PROJECTION,
                 TransactionAttributeColumns.TRANSACTION_ID + "=? AND " + TransactionAttributeColumns.ATTRIBUTE_ID + ">=0", arrayOf(transactionId.toString()),
@@ -1098,7 +1111,9 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
             while (c.moveToNext()) {
                 val attributeId = c.getLong(TransactionAttributeColumns.Indicies.ATTRIBUTE_ID)
                 val value = c.getString(TransactionAttributeColumns.Indicies.VALUE)
-                attributes[attributeId] = value
+                if (value != null) {
+                    attributes[attributeId] = value
+                }
             }
             attributes
         } finally {
@@ -1115,7 +1130,10 @@ open class DatabaseAdapter(context: Context?) : MyEntityManager(context) {
             while (c.moveToNext()) {
                 val attributeId = c.getLong(TransactionAttributeColumns.Indicies.ATTRIBUTE_ID)
                 val value = c.getString(TransactionAttributeColumns.Indicies.VALUE)
-                attributes[SystemAttribute.forId(attributeId)] = value
+                val systemAttribute = SystemAttribute.forId(attributeId)
+                if (systemAttribute != null && value != null) {
+                    attributes[systemAttribute] = value
+                }
             }
             attributes
         } finally {

@@ -507,3 +507,20 @@
 問題：無
 處置：無
 後續：視需求提交本次同步變更，並推進 KeePassXC 備份、測試機 APK 實測或 Remote Agent 雲端開源貢獻試跑（Issue #19 / #30）。
+
+## 2026-12-19：修復上游 Issue #19 未指派分類清單屬性交易編輯閃退問題
+
+環境：Antigravity Remote Agent 雲端開發環境（Ubuntu 24.04）與個人倉庫 GitHub Actions `ubuntu-latest`
+目的：修復上游 `handydevcom/financier` Issue #19（`App crashes when trying to edit a transaction with an unassigned category list-attribute`），補齊 AAA 結構之 Robolectric 回歸單元測試與靜態回歸 QA 腳本，並於 `feature/fix-issue-19` 分支觸發 GitHub Actions 全套單元測試驗證。
+操作：
+- 自 `master` 切出功能分支 `feature/fix-issue-19`。
+- 盤點確認根因：`ListAttributeView.value()` 於未選取清單項目時回傳 `null`，寫入 `transaction_attribute.value` 為 SQLite `NULL`；上游將 `DatabaseAdapter` 轉寫為 Kotlin 後，`getAllAttributesForTransaction` 將 `c.getString()` 回傳的 `null` 直接塞入非空 `HashMap<Long, String>` 引發 `NullPointerException`。
+- 更新 `DatabaseAdapter.kt`：於 `getAllAttributesForTransaction` 與 `getSystemAttributesForTransaction` 加上 `value != null` 空值防護（相容既有含 `NULL` 列之資料庫與備份檔），並於雙重載 `insertAttributes` 過濾 `null` 屬性值及支援拆帳 `Map<Long, String?>?`。
+- 更新 `CategorySelector.kt`：於 `attributes` 收集 UI 屬性時略過 `ta.value == null` 之未指派項目。
+- 新增 `UnassignedCategoryAttributeTest.java`（4 項 AAA Robolectric 單元測試，涵蓋 `TransactionActivity` 編輯重現、既有 SQLite `NULL` 列向後相容、預設值／未指派混合收集與拆帳空值過濾）及 `scripts/qa/qa_unassigned_category_attribute_issue19.sh`。
+- 更新 `TODO.md`、`docs/upstream-issues-backlog.md` 與 `docs/deployment/runbook.md`，並執行全套 `scripts/qa/*.sh` 與單元測試驗證。
+結果：
+- 本機全套 6 支 `scripts/qa/*.sh` 靜態回歸 QA 腳本與 Robolectric 單元測試全數通過，並推送 `feature/fix-issue-19` 至 `origin` 執行 GitHub Actions CI 驗證。
+問題：雲端 VM 預設 `JAVA_HOME` 為 OpenJDK 21，直接啟動 Gradle 8.0 會遭遇 `Unsupported class file major version 65`。
+處置：於雲端 VM 安裝並指定 `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64` 對齊 CI JDK 17 環境完成本地單元測試預檢，再推送至 GitHub Actions 驗證全套測試。
+後續：保持停留在 `feature/fix-issue-19` 分支（不合併回 `master`、不對上游開立 PR），回報根因分析、修改摘要與 GitHub Actions Run 連結供檢視確認。

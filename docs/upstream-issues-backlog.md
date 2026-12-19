@@ -72,3 +72,19 @@
 ### 任務清單
 - [x] 修正日間模式 Toast 白字淺底與淺米白對話框（Filter / Calculator / Recur）漏改深色字問題，補齊對比度單元測試與 QA 並通過 CI（2026-12-14 通過 GitHub Actions Run `49314933454`，全套 283 項單元測試含 Robolectric WCAG AA 對比度測試 100% 通過）
 - [x] 從 `upstream/master` 切出純英文分支 `fix-issue-29` 提交 PR 回 upstream（2026-12-14 自 `upstream/master` 建立 commit `121dd87` 並送出純英文 PR [#38](https://github.com/handydevcom/financier/pull/38) 結案）
+
+---
+
+## Issue #19：編輯含未指派清單屬性之交易時閃退 (App crashes when trying to edit a transaction with an unassigned category list-attribute)
+
+### 背景與根因盤點
+使用者於 [handydevcom/financier#19](https://github.com/handydevcom/financier/issues/19) 回報：建立帶有清單屬性（List attribute）的新分類後，新增一筆交易並指派該分類但「不設定該清單屬性」直接儲存，接著點擊該筆交易進入編輯畫面時 App 立即崩潰閃退。
+
+經追蹤 `AttributeView.java`、`CategorySelector.kt`、`AbstractTransactionActivity.java`、`SplitTransactionActivity.java` 與 `DatabaseAdapter.kt`，確認完整故障鏈如下：
+1. **未指派清單屬性產出 `null` 並寫入 SQLite `NULL`**：`AttributeView.java` 中 `ListAttributeView.selectedIndex` 預設為 `-1`，若未選取任何選項且無匹配預設值，`value()` 回傳 `null`（其餘 `TextAttributeView`、`NumberAttributeView`、`CheckBoxAttributeView` 皆回傳非空字串）。`CategorySelector.attributes` 未過濾 `ta.value == null` 即一併送入 `DatabaseAdapter.insertAttributes`，在 `transaction_attribute` 資料表寫入 `value IS NULL` 之紀錄。
+2. **Kotlin 轉寫引發非空 `Map<Long, String>` 寫入崩潰（主閃退點）**：上游於 `2a26732` 將 `DatabaseAdapter` 由 Java 轉寫為 Kotlin 時，`getAllAttributesForTransaction(transactionId)` 宣告回傳 `Map<Long, String>`（非空 Value 型別），內部執行 `val value = c.getString(TransactionAttributeColumns.Indicies.VALUE)` 後直接指派 `attributes[attributeId] = value`。當讀取到 SQLite `NULL` 時 `c.getString()` 回傳 `null`，觸發 Kotlin 非空斷言拋出 `NullPointerException`（`getSystemAttributesForTransaction` 亦有相同隱患）。
+3. **拆帳子交易 `Map<Long, String>` 潛在空值風險**：Java 端 `SplitTransactionActivity.getAttributes()` 會將 `(ta.attributeId, ta.value)` 放入 `HashMap<Long, String>`，若帶入 `null` 值交由 Kotlin `DatabaseAdapter.insertAttributes(transactionId, categoryAttributes)` 以 `for ((key, value) in categoryAttributes)` 解構，同樣存在非空型別契約衝突與寫入 `NULL` 列問題。
+
+### 任務清單
+- [ ] 於 `feature/fix-issue-19` 實作 `DatabaseAdapter.kt` 讀寫雙向空值防呆與 `CategorySelector.kt` 未指派屬性過濾，補齊 AAA Robolectric 單元測試與靜態回歸 QA 腳本並通過雲端 GitHub Actions 全套測試驗證
+- [ ] 待檢視確認後合併回個人 `master`，並視指示自 `upstream/master` 切出純英文分支提交 PR 回 upstream

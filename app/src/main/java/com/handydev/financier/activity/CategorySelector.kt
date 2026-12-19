@@ -284,6 +284,9 @@ class CategorySelector<A : AbstractActivity?> @JvmOverloads constructor(private 
         layout.addView(attributesLayout, LinearLayout.LayoutParams(LinearLayout.LayoutParams.FILL_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
     }
 
+    // ── 略過未指派選項之分類屬性（修復 Issue #19） ──
+    // 目的：當 ListAttributeView 尚未選取任何清單選項（value() 回傳 null）時，不產出 value 為 null 的 TransactionAttribute。
+    // 原因：避免一般交易與拆帳（SplitTransactionActivity）將未設定的清單屬性以 null 值寫入資料庫或 Map<Long, String>。
     val attributes: MutableList<TransactionAttribute>
         get() {
             val list: MutableList<TransactionAttribute> = LinkedList()
@@ -293,7 +296,9 @@ class CategorySelector<A : AbstractActivity?> @JvmOverloads constructor(private 
                 val o = v.tag
                 if (o is AttributeView) {
                     val ta = o.newTransactionAttribute()
-                    list.add(ta)
+                    if (ta.value != null) {
+                        list.add(ta)
+                    }
                 }
             }
             return list

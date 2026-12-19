@@ -1,7 +1,7 @@
 # Financier — 待辦事項
 
 > 僅列未完成項目。結案時從此處刪除該行，並在對應文件標記 `[x]`。
-> 最後更新：2026-12-15
+> 最後更新：2026-12-19
 
 ---
 
@@ -12,3 +12,9 @@
   - [ ] 下載固定簽章版 `untied/release/Financier.apk` 安裝至獨立測試手機，驗證 App 啟動與 Dropbox 授權備份／還原流程
   - [ ] 評估將驗證過的 APK 發布至個人 fork 的 GitHub Release（附非官方聲明、備份警告與 Google Drive 限制說明）並回覆 Issue #25
   - [ ] （進階）評估串接 Firebase Test Lab，自動執行 Robo 測試以驗證 APK 穩定性
+
+## 開源貢獻 (Upstream Issues)
+
+- [ ] **修復上游 Issue #19 未指派分類清單屬性交易編輯閃退**：完成個人分支讀寫防呆修復、Robolectric 測試與雲端 CI 驗證後待檢視確認。→ [`docs/upstream-issues-backlog.md`](./docs/upstream-issues-backlog.md)
+  - [ ] 於 `feature/fix-issue-19` 完成修復、單元測試與 QA 腳本並通過個人倉庫 GitHub Actions 全套單元測試
+  - [ ] 待檢視確認後決定合併回個人 `master` 與整理純英文分支回饋 upstream
